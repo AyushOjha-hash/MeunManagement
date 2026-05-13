@@ -1,0 +1,4868 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SmartBite – Complete Prototype</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+    <style>
+        /* ═══════════════════════════════════════════
+   SHARED TOKENS
+═══════════════════════════════════════════ */
+        :root {
+            --amber: #f5a623;
+            --amber-dim: #c4841a;
+            --saffron: #ff6b35;
+            --green: #2eb86a;
+            --green-c: #4caf6e;
+            --red: #e53935;
+            --blue: #2979ff;
+            --purple: #7c3aed;
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            background: #0f0d0a;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* ── APP SWITCHER BAR ── */
+        #app-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+            background: rgba(10, 9, 7, 0.97);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid #2a2620;
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 0 16px;
+            height: 48px;
+        }
+
+        #app-nav .logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+            color: #fff;
+            margin-right: 20px;
+            letter-spacing: -0.5px;
+            white-space: nowrap;
+        }
+
+        #app-nav .logo span {
+            color: var(--amber);
+        }
+
+        .app-tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 13px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #5a5448;
+            cursor: pointer;
+            transition: all 0.15s;
+            white-space: nowrap;
+            border: none;
+            background: none;
+        }
+
+        .app-tab:hover {
+            color: #ede8dc;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .app-tab.active {
+            color: var(--amber);
+            background: rgba(245, 166, 35, 0.1);
+        }
+
+        .app-tab .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.6;
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 20px;
+            background: #2a2620;
+            margin: 0 6px;
+            flex-shrink: 0;
+        }
+
+        .sub-tabs {
+            display: flex;
+            gap: 2px;
+            align-items: center;
+        }
+
+        .sub-tab {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #5a5448;
+            cursor: pointer;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+
+        .sub-tab:hover {
+            color: #ede8dc;
+        }
+
+        .sub-tab.active {
+            color: #ede8dc;
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        /* ── PAGE WRAPPER ── */
+        #pages {
+            position: fixed;
+            top: 48px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+        }
+
+        .page {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* ══════════════════════════════════════════════════════
+   CUSTOMER PORTAL
+══════════════════════════════════════════════════════ */
+        #p-customer {
+            background: #0f0d0a;
+        }
+
+        #p-checkout {
+            background: #0f0d0a;
+        }
+
+        .mobile-frame {
+            width: 430px;
+            height: 100%;
+            margin: 0 auto;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+            scrollbar-width: thin;
+            scrollbar-color: #2e2b23 transparent;
+        }
+
+        .mobile-frame::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .mobile-frame::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .mobile-frame::-webkit-scrollbar-thumb {
+            background: #2e2b23;
+            border-radius: 2px;
+        }
+
+        .mobile-frame {
+            --bg: #0f0d0a;
+            --surface: #1a1712;
+            --surface2: #221f19;
+            --border: #2e2b23;
+            --cream: #f5f0e8;
+            --muted: #7a7163;
+            --text: #ede8dc;
+            color: var(--text);
+        }
+
+        .c-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(15, 13, 10, 0.92);
+            backdrop-filter: blur(16px);
+            padding: 14px 20px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .c-header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .c-rest-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--cream);
+        }
+
+        .c-table-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 11px;
+            color: var(--muted);
+            padding: 3px 10px;
+            margin-top: 2px;
+        }
+
+        .c-table-badge span {
+            color: var(--amber);
+        }
+
+        .c-cart-btn {
+            position: relative;
+            background: var(--amber);
+            border: none;
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s;
+            flex-shrink: 0;
+        }
+
+        .c-cart-btn:hover {
+            transform: scale(1.08);
+        }
+
+        .c-cart-btn svg {
+            width: 19px;
+            height: 19px;
+            color: #0f0d0a;
+        }
+
+        .c-cart-badge {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            background: var(--saffron);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg);
+        }
+
+        .c-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 9px 13px;
+        }
+
+        .c-search svg {
+            width: 15px;
+            height: 15px;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .c-search input {
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            width: 100%;
+        }
+
+        .c-search input::placeholder {
+            color: var(--muted);
+        }
+
+        .ai-banner {
+            margin: 14px 20px 0;
+            background: linear-gradient(135deg, #1e1a0f, #2a2010);
+            border: 1px solid #3d3015;
+            border-radius: var(--radius);
+            padding: 13px 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+        }
+
+        .ai-icon {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, var(--amber), var(--saffron));
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+
+        .ai-banner h3 {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--amber);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .ai-banner p {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        .ai-banner strong {
+            color: var(--text);
+        }
+
+        .offer-strip {
+            margin: 12px 20px 0;
+            background: linear-gradient(90deg, rgba(255, 107, 53, 0.1), rgba(245, 166, 35, 0.07));
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            border-radius: var(--radius-sm);
+            padding: 9px 13px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .offer-strip p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .offer-strip strong {
+            color: var(--saffron);
+            font-weight: 600;
+        }
+
+        .cat-scroll {
+            padding: 14px 20px 0;
+            overflow-x: auto;
+            display: flex;
+            gap: 7px;
+            scrollbar-width: none;
+        }
+
+        .cat-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-pill {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 7px 13px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+
+        .cat-pill.active {
+            background: var(--amber);
+            border-color: var(--amber);
+            color: #0f0d0a;
+            font-weight: 600;
+        }
+
+        .cat-pill:hover:not(.active) {
+            border-color: var(--amber-dim);
+            color: var(--text);
+        }
+
+        .c-section {
+            padding: 18px 20px 0;
+        }
+
+        .c-section-hdr {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .c-section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--cream);
+        }
+
+        .c-section-meta {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .trending-scroll {
+            display: flex;
+            gap: 11px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 3px;
+        }
+
+        .trending-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .trending-card {
+            flex-shrink: 0;
+            width: 152px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .trending-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--amber-dim);
+        }
+
+        .tc-img {
+            width: 100%;
+            height: 100px;
+            background: var(--surface2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+        }
+
+        .tc-body {
+            padding: 9px 11px 11px;
+        }
+
+        .tc-tag {
+            display: inline-block;
+            background: rgba(76, 175, 110, 0.14);
+            border: 1px solid rgba(76, 175, 110, 0.28);
+            border-radius: 4px;
+            font-size: 10px;
+            color: var(--green-c);
+            padding: 1px 6px;
+            margin-bottom: 5px;
+        }
+
+        .tc-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 3px;
+        }
+
+        .tc-price {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--amber);
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .menu-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 13px;
+            display: flex;
+            gap: 11px;
+            cursor: pointer;
+            transition: border-color 0.15s, transform 0.15s;
+        }
+
+        .menu-item:hover {
+            border-color: var(--amber-dim);
+            transform: translateX(3px);
+        }
+
+        .mi-emoji {
+            width: 68px;
+            height: 68px;
+            flex-shrink: 0;
+            background: var(--surface2);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .mi-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .mi-name-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 3px;
+        }
+
+        .mi-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .veg-dot {
+            width: 11px;
+            height: 11px;
+            flex-shrink: 0;
+            border: 1.5px solid;
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .veg-dot.veg {
+            border-color: var(--green-c);
+        }
+
+        .veg-dot.veg::after {
+            content: '';
+            width: 5px;
+            height: 5px;
+            background: var(--green-c);
+            border-radius: 50%;
+        }
+
+        .veg-dot.nonveg {
+            border-color: #e53935;
+        }
+
+        .veg-dot.nonveg::after {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 3.5px solid transparent;
+            border-right: 3.5px solid transparent;
+            border-bottom: 6px solid #e53935;
+            margin-top: -1px;
+        }
+
+        .badge-row {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-size: 10px;
+            font-weight: 500;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .badge.spicy {
+            background: rgba(255, 107, 53, 0.13);
+            color: var(--saffron);
+            border: 1px solid rgba(255, 107, 53, 0.22);
+        }
+
+        .badge.popular {
+            background: rgba(245, 166, 35, 0.13);
+            color: var(--amber);
+            border: 1px solid rgba(245, 166, 35, 0.22);
+        }
+
+        .badge.new-b {
+            background: rgba(76, 175, 110, 0.13);
+            color: var(--green-c);
+            border: 1px solid rgba(76, 175, 110, 0.22);
+        }
+
+        .mi-desc {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.4;
+            margin-bottom: 7px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .mi-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mi-price {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--amber);
+        }
+
+        .add-btn {
+            background: none;
+            border: 1.5px solid var(--amber);
+            color: var(--amber);
+            border-radius: var(--radius-sm);
+            padding: 5px 13px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .add-btn:hover {
+            background: var(--amber);
+            color: #0f0d0a;
+        }
+
+        .qty-ctrl {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--amber);
+            border-radius: var(--radius-sm);
+            padding: 4px 7px;
+        }
+
+        .qty-ctrl button {
+            background: none;
+            border: none;
+            color: #0f0d0a;
+            font-size: 15px;
+            font-weight: 700;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-ctrl span {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0f0d0a;
+            min-width: 14px;
+            text-align: center;
+        }
+
+        .c-cart-bar {
+            position: sticky;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--amber);
+            margin: 20px;
+            border-radius: var(--radius);
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            box-shadow: 0 8px 28px rgba(245, 166, 35, 0.3);
+        }
+
+        .c-cart-bar-l {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .c-cart-count {
+            background: rgba(0, 0, 0, 0.18);
+            border-radius: 7px;
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0f0d0a;
+        }
+
+        .c-cart-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: #0f0d0a;
+        }
+
+        .c-cart-text small {
+            display: block;
+            font-size: 10px;
+            font-weight: 400;
+            opacity: 0.7;
+        }
+
+        .c-cart-total {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f0d0a;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sb {
+            height: 8px;
+        }
+
+        /* ══════════════════════════════════════════════════════
+   CHECKOUT
+══════════════════════════════════════════════════════ */
+        .co-sub {
+            display: none;
+            height: 100%;
+        }
+
+        .co-sub.active {
+            display: block;
+        }
+
+        .co-frame {
+            width: 430px;
+            height: 100%;
+            margin: 0 auto;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-width: thin;
+            scrollbar-color: #2e2b23 transparent;
+        }
+
+        .co-frame::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .co-frame::-webkit-scrollbar-thumb {
+            background: #2e2b23;
+            border-radius: 2px;
+        }
+
+        .co-frame {
+            --bg: #0f0d0a;
+            --surface: #1a1712;
+            --surface2: #221f19;
+            --border: #2e2b23;
+            --muted: #7a7163;
+            --text: #ede8dc;
+            --cream: #f5f0e8;
+            color: var(--text);
+        }
+
+        .co-nav {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(15, 13, 10, 0.95);
+        }
+
+        .co-back {
+            width: 36px;
+            height: 36px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .co-back svg {
+            width: 16px;
+            height: 16px;
+            color: var(--text);
+        }
+
+        .co-nav h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--cream);
+            flex: 1;
+        }
+
+        .step-pills {
+            display: flex;
+            gap: 5px;
+        }
+
+        .sp {
+            width: 26px;
+            height: 3px;
+            border-radius: 2px;
+            background: var(--border);
+            transition: background 0.3s;
+        }
+
+        .sp.done {
+            background: var(--green-c);
+        }
+
+        .sp.cur {
+            background: var(--amber);
+        }
+
+        .co-body {
+            padding: 15px 18px;
+        }
+
+        .co-sec-lbl {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 9px;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 11px;
+            align-items: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 11px 13px;
+            margin-bottom: 7px;
+        }
+
+        .ci-emoji {
+            width: 44px;
+            height: 44px;
+            background: var(--surface2);
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .ci-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .ci-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 1px;
+        }
+
+        .ci-custom {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .ci-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 7px;
+        }
+
+        .ci-price {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--amber);
+        }
+
+        .ci-qty {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .ci-qbtn {
+            width: 24px;
+            height: 24px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .ci-qbtn:hover {
+            border-color: var(--amber);
+            color: var(--amber);
+        }
+
+        .ci-qnum {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            min-width: 14px;
+            text-align: center;
+        }
+
+        .upsell-row {
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding: 2px 0 4px;
+            margin-bottom: 18px;
+        }
+
+        .upsell-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .upsell-chip {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--surface);
+            border: 1px dashed #3e3a2e;
+            border-radius: 9px;
+            padding: 8px 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upsell-chip:hover {
+            border-color: var(--amber);
+            background: rgba(245, 166, 35, 0.05);
+        }
+
+        .uc-emoji {
+            font-size: 18px;
+        }
+
+        .uc-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .uc-price {
+            font-size: 10px;
+            color: var(--amber);
+            font-weight: 600;
+        }
+
+        .uc-add {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--amber);
+            border: 1px solid rgba(245, 166, 35, 0.35);
+            border-radius: 4px;
+            padding: 2px 6px;
+            flex-shrink: 0;
+        }
+
+        .promo-row {
+            display: flex;
+            gap: 7px;
+            margin-bottom: 14px;
+        }
+
+        .promo-input {
+            flex: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .promo-input:focus {
+            border-color: var(--amber);
+        }
+
+        .promo-apply {
+            background: var(--surface);
+            border: 1px solid var(--amber);
+            color: var(--amber);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .promo-apply:hover {
+            background: var(--amber);
+            color: #0f0d0a;
+        }
+
+        .promo-ok {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(76, 175, 110, 0.07);
+            border: 1px solid rgba(76, 175, 110, 0.22);
+            border-radius: var(--radius-sm);
+            padding: 9px 12px;
+            margin-bottom: 16px;
+            font-size: 12px;
+            color: var(--green-c);
+            font-weight: 500;
+        }
+
+        .bill-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .bill-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--muted);
+            padding: 4px 0;
+        }
+
+        .bill-row.disc {
+            color: var(--green-c);
+        }
+
+        .bill-row.total {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            padding-top: 10px;
+            margin-top: 5px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .bill-row.total span:last-child {
+            color: var(--amber);
+        }
+
+        .cta-btn {
+            width: 100%;
+            background: var(--amber);
+            border: none;
+            border-radius: var(--radius);
+            padding: 15px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f0d0a;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            box-shadow: 0 5px 20px rgba(245, 166, 35, 0.28);
+            transition: all 0.2s;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 28px rgba(245, 166, 35, 0.38);
+        }
+
+        .cta-right {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .otp-body {
+            flex: 1;
+            padding: 28px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .otp-icon {
+            width: 68px;
+            height: 68px;
+            background: linear-gradient(135deg, rgba(245, 166, 35, 0.13), rgba(255, 107, 53, 0.09));
+            border: 1px solid rgba(245, 166, 35, 0.22);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin-bottom: 18px;
+        }
+
+        .otp-body h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--cream);
+            margin-bottom: 7px;
+            text-align: center;
+        }
+
+        .otp-body p {
+            font-size: 13px;
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        .otp-body p strong {
+            color: var(--text);
+        }
+
+        .phone-row {
+            display: flex;
+            gap: 7px;
+            width: 100%;
+            margin-bottom: 18px;
+        }
+
+        .country-code {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 13px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .phone-input {
+            flex: 1;
+            background: var(--surface);
+            border: 1px solid var(--amber);
+            border-radius: var(--radius-sm);
+            padding: 12px 13px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            outline: none;
+        }
+
+        .otp-sent-note {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .otp-sent-note strong {
+            color: var(--text);
+        }
+
+        .otp-boxes {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .otp-box {
+            width: 48px;
+            height: 52px;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--amber);
+            outline: none;
+            caret-color: var(--amber);
+        }
+
+        .otp-box:focus {
+            border-color: var(--amber);
+            background: rgba(245, 166, 35, 0.04);
+        }
+
+        .otp-box.filled {
+            border-color: var(--green-c);
+            color: var(--green-c);
+        }
+
+        .resend {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 24px;
+        }
+
+        .resend span {
+            color: var(--amber);
+            cursor: pointer;
+        }
+
+        .or-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 16px;
+        }
+
+        .or-row::before,
+        .or-row::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .or-row span {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .google-btn {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+        }
+
+        .google-btn:hover {
+            border-color: #4285f4;
+        }
+
+        .pay-method {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            padding: 13px 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 9px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pay-method.selected {
+            border-color: var(--amber);
+            background: rgba(245, 166, 35, 0.04);
+        }
+
+        .pm-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--surface2);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .pm-info {
+            flex: 1;
+        }
+
+        .pm-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 1px;
+        }
+
+        .pm-desc {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .radio-dot {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            transition: all 0.15s;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pay-method.selected .radio-dot {
+            border-color: var(--amber);
+            background: var(--amber);
+        }
+
+        .pay-method.selected .radio-dot::after {
+            content: '';
+            width: 7px;
+            height: 7px;
+            background: #0f0d0a;
+            border-radius: 50%;
+        }
+
+        .upi-apps {
+            display: flex;
+            gap: 8px;
+            padding: 3px 0 12px;
+        }
+
+        .upi-app {
+            flex: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 9px 7px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .upi-app .logo {
+            font-size: 18px;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .upi-app.active {
+            border-color: var(--amber);
+            color: var(--amber);
+        }
+
+        .secure-note {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(76, 175, 110, 0.05);
+            border: 1px solid rgba(76, 175, 110, 0.13);
+            border-radius: var(--radius-sm);
+            padding: 9px 12px;
+            margin: 12px 0;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .track-hdr {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .track-order-id {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 500;
+            margin-bottom: 7px;
+        }
+
+        .track-hdr h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--cream);
+            margin-bottom: 5px;
+        }
+
+        .track-hdr p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .track-hdr p strong {
+            color: var(--text);
+        }
+
+        .timeline {
+            position: relative;
+            padding: 0 0 0 30px;
+            margin-bottom: 24px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 9px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .tl-step {
+            position: relative;
+            margin-bottom: 22px;
+        }
+
+        .tl-dot {
+            position: absolute;
+            left: -24px;
+            top: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+        }
+
+        .tl-step.done .tl-dot {
+            background: var(--green-c);
+            border-color: var(--green-c);
+            color: #fff;
+            font-size: 9px;
+        }
+
+        .tl-step.cur .tl-dot {
+            background: var(--amber);
+            border-color: var(--amber);
+            animation: pglow 1.5s infinite;
+        }
+
+        .tl-step.pend .tl-dot {
+            opacity: 0.4;
+        }
+
+        .tl-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .tl-step.pend .tl-title {
+            color: var(--muted);
+        }
+
+        .tl-step.cur .tl-title {
+            color: var(--amber);
+        }
+
+        .tl-desc {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 1px;
+        }
+
+        @keyframes pglow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.2);
+            }
+
+            50% {
+                box-shadow: 0 0 0 7px rgba(245, 166, 35, 0.08);
+            }
+        }
+
+        .order-mini {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .order-mini h4 {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 9px;
+        }
+
+        .om-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            padding: 4px 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .om-item:last-child {
+            border-bottom: none;
+        }
+
+        .om-qty {
+            color: var(--muted);
+            margin-right: 3px;
+        }
+
+        .om-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 700;
+            padding-top: 9px;
+            color: var(--text);
+        }
+
+        .om-total span:last-child {
+            color: var(--amber);
+        }
+
+        .help-btn {
+            width: 100%;
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 13px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .help-btn:hover {
+            border-color: var(--amber-dim);
+            color: var(--text);
+        }
+
+        /* ══════════════════════════════════════════════════════
+   ADMIN (light, full-width)
+══════════════════════════════════════════════════════ */
+        #p-admin,
+        #p-menu,
+        #p-analytics {
+            background: #f5f3ee;
+        }
+
+        .admin-frame {
+            --surface: #ffffff;
+            --surface2: #f0ede6;
+            --border: #e4e0d6;
+            --charcoal: #1a1712;
+            --text: #1a1712;
+            --muted: #7a7163;
+            display: flex;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .a-sidebar {
+            width: 210px;
+            background: #0f0d0a;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .a-logo {
+            padding: 0 18px 22px;
+            border-bottom: 1px solid #2e2b23;
+        }
+
+        .a-logo h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .a-logo h1 span {
+            color: var(--amber);
+        }
+
+        .a-logo .badge {
+            display: inline-block;
+            background: rgba(245, 166, 35, 0.13);
+            border: 1px solid rgba(245, 166, 35, 0.28);
+            color: var(--amber);
+            font-size: 9px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 3px;
+            margin-top: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        .a-sec-lbl {
+            font-size: 9px;
+            font-weight: 600;
+            color: #4a4540;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            padding: 18px 18px 7px;
+        }
+
+        .a-nav {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 18px;
+            color: #7a7163;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .a-nav:hover {
+            color: #ede8dc;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .a-nav.active {
+            color: var(--amber);
+            background: rgba(245, 166, 35, 0.08);
+            border-right: 2px solid var(--amber);
+        }
+
+        .a-nav .aicon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            opacity: 0.8;
+        }
+
+        .a-nav.active .aicon {
+            opacity: 1;
+        }
+
+        .a-nbadge {
+            margin-left: auto;
+            background: var(--saffron);
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 9px;
+        }
+
+        .a-nbadge.red {
+            background: var(--red);
+        }
+
+        .a-sidebar-bot {
+            margin-top: auto;
+            padding: 14px 18px;
+            border-top: 1px solid #2e2b23;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .av {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--amber), var(--saffron));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #0f0d0a;
+            flex-shrink: 0;
+        }
+
+        .a-sidebar-bot .aname {
+            font-size: 12px;
+            font-weight: 600;
+            color: #ede8dc;
+        }
+
+        .a-sidebar-bot .arole {
+            font-size: 10px;
+            color: #4a4540;
+        }
+
+        .a-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .a-topbar {
+            background: #fff;
+            border-bottom: 1px solid #e4e0d6;
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .a-topbar-l h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1712;
+        }
+
+        .a-topbar-l p {
+            font-size: 11px;
+            color: #7a7163;
+        }
+
+        .a-topbar-r {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .loc-tog {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: #f0ede6;
+            border: 1px solid #e4e0d6;
+            border-radius: 9px;
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .loc-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--green);
+            border-radius: 50%;
+        }
+
+        .stop-btn {
+            background: rgba(229, 57, 53, 0.07);
+            border: 1px solid rgba(229, 57, 53, 0.18);
+            color: var(--red);
+            border-radius: 9px;
+            padding: 6px 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .stop-btn.active {
+            background: var(--red);
+            color: #fff;
+            border-color: var(--red);
+        }
+
+        .tb-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 12px;
+            border-radius: 9px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid;
+            transition: all 0.15s;
+        }
+
+        .tb-btn.pri {
+            background: var(--amber);
+            border-color: var(--amber);
+            color: #0f0d0a;
+        }
+
+        .tb-btn.pri:hover {
+            background: var(--amber-dim);
+        }
+
+        .tb-btn.sec {
+            background: #fff;
+            border-color: #e4e0d6;
+            color: #1a1712;
+        }
+
+        .tb-btn.sec:hover {
+            border-color: var(--amber-dim);
+        }
+
+        .a-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px;
+            scrollbar-width: thin;
+            scrollbar-color: #e4e0d6 transparent;
+        }
+
+        .a-content::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .a-content::-webkit-scrollbar-thumb {
+            background: #e4e0d6;
+            border-radius: 2px;
+        }
+
+        @keyframes afade {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .a-section {
+            animation: afade 0.3s ease both;
+        }
+
+        .alert-bar {
+            background: linear-gradient(90deg, rgba(255, 107, 53, 0.07), rgba(245, 166, 35, 0.05));
+            border: 1px solid rgba(255, 107, 53, 0.18);
+            border-radius: 9px;
+            padding: 9px 14px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .al-tag {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .al-tag.warn {
+            color: var(--saffron);
+        }
+
+        .al-tag.info {
+            color: var(--amber-dim);
+        }
+
+        .al-tag .aldot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border: 1px solid #e4e0d6;
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--acc, var(--amber));
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #7a7163;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+        }
+
+        .stat-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: #1a1712;
+            letter-spacing: -1px;
+            line-height: 1;
+        }
+
+        .stat-delta {
+            margin-top: 5px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .stat-delta.up {
+            color: var(--green);
+        }
+
+        .stat-delta.dn {
+            color: var(--red);
+        }
+
+        .stat-icon {
+            position: absolute;
+            right: 14px;
+            top: 14px;
+            font-size: 22px;
+            opacity: 0.1;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 18px;
+        }
+
+        .panel {
+            background: #fff;
+            border: 1px solid #e4e0d6;
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .ph {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 16px;
+            border-bottom: 1px solid #e4e0d6;
+        }
+
+        .ph h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1a1712;
+        }
+
+        .ph .ph-meta {
+            font-size: 11px;
+            color: #7a7163;
+        }
+
+        .live-dot {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--green);
+        }
+
+        .live-dot::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: lpulse 1.5s infinite;
+        }
+
+        @keyframes lpulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .order-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 16px;
+            border-bottom: 1px solid #e4e0d6;
+            transition: background 0.15s;
+        }
+
+        .order-row:last-child {
+            border-bottom: none;
+        }
+
+        .order-row:hover {
+            background: #f9f7f3;
+        }
+
+        .o-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1712;
+            min-width: 40px;
+        }
+
+        .o-info {
+            flex: 1;
+        }
+
+        .o-items {
+            font-size: 12px;
+            font-weight: 500;
+            color: #1a1712;
+            margin-bottom: 1px;
+        }
+
+        .o-meta {
+            font-size: 10px;
+            color: #7a7163;
+        }
+
+        .o-status {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+
+        .s-recv {
+            background: rgba(41, 121, 255, 0.09);
+            color: var(--blue);
+        }
+
+        .s-prep {
+            background: rgba(245, 166, 35, 0.1);
+            color: var(--amber-dim);
+        }
+
+        .s-rdy {
+            background: rgba(46, 184, 106, 0.1);
+            color: var(--green);
+        }
+
+        .o-amt {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1a1712;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .kds-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+            padding: 14px 16px;
+        }
+
+        .kds-ticket {
+            border-radius: 9px;
+            padding: 11px;
+        }
+
+        .kds-ticket.recv {
+            background: rgba(41, 121, 255, 0.05);
+            border: 1px solid rgba(41, 121, 255, 0.18);
+        }
+
+        .kds-ticket.prep {
+            background: rgba(245, 166, 35, 0.05);
+            border: 1px solid rgba(245, 166, 35, 0.18);
+        }
+
+        .kds-ticket.rdy {
+            background: rgba(46, 184, 106, 0.05);
+            border: 1px solid rgba(46, 184, 106, 0.18);
+        }
+
+        .kds-tnum {
+            font-family: 'Syne', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: #1a1712;
+        }
+
+        .kds-items {
+            font-size: 10px;
+            color: #7a7163;
+            margin: 3px 0;
+            line-height: 1.5;
+        }
+
+        .kds-elapsed {
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .kds-ticket.recv .kds-elapsed {
+            color: var(--blue);
+        }
+
+        .kds-ticket.prep .kds-elapsed {
+            color: var(--amber-dim);
+        }
+
+        .kds-ticket.rdy .kds-elapsed {
+            color: var(--green);
+        }
+
+        .chart-area {
+            padding: 16px 16px 6px;
+            display: flex;
+            align-items: flex-end;
+            gap: 5px;
+            height: 130px;
+        }
+
+        .cb {
+            flex: 1;
+            border-radius: 4px 4px 0 0;
+            background: var(--amber);
+            opacity: 0.28;
+            transition: opacity 0.2s;
+        }
+
+        .cb.hl {
+            opacity: 1;
+        }
+
+        .cb:hover {
+            opacity: 0.75;
+        }
+
+        .chart-lbls {
+            display: flex;
+            gap: 5px;
+            padding: 3px 16px 14px;
+        }
+
+        .chart-lbl {
+            flex: 1;
+            text-align: center;
+            font-size: 9px;
+            color: #7a7163;
+            font-weight: 500;
+        }
+
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .inv-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-bottom: 1px solid #e4e0d6;
+        }
+
+        .inv-row:last-child {
+            border-bottom: none;
+        }
+
+        .inv-e {
+            font-size: 18px;
+            width: 28px;
+            text-align: center;
+        }
+
+        .inv-info {
+            flex: 1;
+        }
+
+        .inv-name {
+            font-size: 12px;
+            font-weight: 500;
+            color: #1a1712;
+        }
+
+        .inv-stock {
+            font-size: 10px;
+            color: #7a7163;
+        }
+
+        .inv-badge {
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+
+        .ib-crit {
+            background: rgba(229, 57, 53, 0.09);
+            color: var(--red);
+        }
+
+        .ib-low {
+            background: rgba(245, 166, 35, 0.09);
+            color: var(--amber-dim);
+        }
+
+        .ib-ok {
+            background: rgba(46, 184, 106, 0.09);
+            color: var(--green);
+        }
+
+        .toggle {
+            width: 32px;
+            height: 17px;
+            border-radius: 9px;
+            background: var(--green);
+            position: relative;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s;
+        }
+
+        .toggle.off {
+            background: #d0ccc la;
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 13px;
+            height: 13px;
+            background: #fff;
+            border-radius: 50%;
+            transition: left 0.2s;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+        }
+
+        .toggle.off::after {
+            left: auto;
+            right: 2px;
+        }
+
+        .me-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-bottom: 1px solid #e4e0d6;
+        }
+
+        .me-row:last-child {
+            border-bottom: none;
+        }
+
+        .me-emoji {
+            font-size: 16px;
+        }
+
+        .me-name {
+            flex: 1;
+            font-size: 12px;
+            font-weight: 500;
+            color: #1a1712;
+        }
+
+        .me-price {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1a1712;
+            min-width: 44px;
+            text-align: right;
+        }
+
+        .ai-insights-panel {
+            background: linear-gradient(135deg, #0f0d0a, #1a1712);
+            border-color: #2e2b23;
+        }
+
+        .ai-insights-panel .ph {
+            border-color: #2e2b23;
+        }
+
+        .ai-insights-panel .ph h3 {
+            color: #ede8dc;
+        }
+
+        .ai-card {
+            margin: 8px 14px;
+            background: rgba(245, 166, 35, 0.08);
+            border: 1px solid rgba(245, 166, 35, 0.2);
+            border-radius: 9px;
+            padding: 11px;
+        }
+
+        .ai-card .ai-card-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--amber);
+            margin-bottom: 3px;
+        }
+
+        .ai-card p {
+            font-size: 12px;
+            color: #ede8dc;
+            line-height: 1.5;
+        }
+
+        .ai-card.orange {
+            background: rgba(255, 107, 53, 0.08);
+            border-color: rgba(255, 107, 53, 0.2);
+        }
+
+        .ai-card.orange .ai-card-label {
+            color: var(--saffron);
+        }
+
+        /* ══ MENU BUILDER ══ */
+        .builder-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 18px;
+        }
+
+        .cat-panel {
+            background: #fff;
+            border: 1px solid #e4e0d6;
+            border-radius: var(--radius);
+            overflow: hidden;
+            height: fit-content;
+        }
+
+        .cat-ph {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 15px;
+            border-bottom: 1px solid #e4e0d6;
+        }
+
+        .cat-ph h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1a1712;
+        }
+
+        .icon-btn {
+            width: 26px;
+            height: 26px;
+            background: var(--amber);
+            border: none;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 15px;
+            color: #0f0d0a;
+            font-weight: 700;
+        }
+
+        .cat-li {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 15px;
+            border-bottom: 1px solid #e4e0d6;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .cat-li:last-child {
+            border-bottom: none;
+        }
+
+        .cat-li:hover {
+            background: #f9f7f3;
+        }
+
+        .cat-li.active {
+            background: rgba(245, 166, 35, 0.05);
+            border-right: 2px solid var(--amber);
+        }
+
+        .cat-e {
+            font-size: 16px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .cat-n {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1a1712;
+        }
+
+        .cat-c {
+            font-size: 10px;
+            color: #7a7163;
+        }
+
+        .cat-drag {
+            color: #e4e0d6;
+            font-size: 14px;
+            margin-left: auto;
+            cursor: grab;
+        }
+
+        .items-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .items-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .srch-sm {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: #fff;
+            border: 1px solid #e4e0d6;
+            border-radius: 9px;
+            padding: 8px 11px;
+        }
+
+        .srch-sm svg {
+            width: 13px;
+            height: 13px;
+            color: #7a7163;
+            flex-shrink: 0;
+        }
+
+        .srch-sm input {
+            background: none;
+            border: none;
+            outline: none;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            color: #1a1712;
+            width: 100%;
+        }
+
+        .filter-chip {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 7px 11px;
+            background: #fff;
+            border: 1px solid #e4e0d6;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 500;
+            color: #7a7163;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .filter-chip.on {
+            background: rgba(76, 184, 106, 0.07);
+            border-color: rgba(76, 184, 106, 0.28);
+            color: var(--green);
+        }
+
+        .filter-chip.off-c {
+            background: rgba(229, 57, 53, 0.05);
+            border-color: rgba(229, 57, 53, 0.18);
+            color: var(--red);
+        }
+
+        .add-form {
+            background: #fff;
+            border: 2px dashed var(--amber);
+            border-radius: var(--radius);
+            padding: 18px;
+            animation: afade 0.2s ease;
+        }
+
+        .add-form h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a1712;
+            margin-bottom: 14px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 10px;
+            font-weight: 600;
+            color: #7a7163;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .form-field input,
+        .form-field select,
+        .form-field textarea {
+            width: 100%;
+            background: #f0ede6;
+            border: 1px solid #e4e0d6;
+            border-radius: 9px;
+            padding: 8px 11px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            color: #1a1712;
+            outline: none;
+        }
+
+        .form-field input:focus,
+        .form-field select:focus {
+            border-color: var(--amber);
+        }
+
+        .form-field.full {
+            grid-column: 1/-1;
+        }
+
+        .form-field textarea {
+            resize: none;
+            height: 58px;
+        }
+
+        .form-tags {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .form-tag {
+            padding: 4px 11px;
+            border-radius: 20px;
+            border: 1px solid #e4e0d6;
+            font-size: 11px;
+            font-weight: 500;
+            color: #7a7163;
+            cursor: pointer;
+        }
+
+        .form-tag.on {
+            background: rgba(245, 166, 35, 0.09);
+            border-color: var(--amber);
+            color: var(--amber-dim);
+            font-weight: 600;
+        }
+
+        .form-acts {
+            display: flex;
+            gap: 7px;
+            justify-content: flex-end;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .item-card {
+            background: #fff;
+            border: 1px solid #e4e0d6;
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+            transition: box-shadow 0.2s, transform 0.2s;
+            position: relative;
+        }
+
+        .item-card:hover {
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+            transform: translateY(-2px);
+        }
+
+        .item-card.inactive {
+            opacity: 0.55;
+        }
+
+        .ic-img {
+            width: 100%;
+            height: 90px;
+            background: #f0ede6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            position: relative;
+        }
+
+        .ic-status {
+            position: absolute;
+            top: 7px;
+            right: 7px;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+
+        .ic-status.live {
+            background: rgba(46, 184, 106, 0.13);
+            color: var(--green);
+            border: 1px solid rgba(46, 184, 106, 0.28);
+        }
+
+        .ic-status.off {
+            background: rgba(229, 57, 53, 0.09);
+            color: var(--red);
+            border: 1px solid rgba(229, 57, 53, 0.18);
+        }
+
+        .ic-body {
+            padding: 9px 11px 10px;
+        }
+
+        .ic-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1a1712;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ic-cat {
+            font-size: 10px;
+            color: #7a7163;
+            margin-bottom: 7px;
+        }
+
+        .ic-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .ic-price {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a1712;
+        }
+
+        .ic-tog {
+            width: 32px;
+            height: 17px;
+            border-radius: 9px;
+            background: var(--green);
+            position: relative;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s;
+        }
+
+        .ic-tog.off {
+            background: #d0ccc4;
+        }
+
+        .ic-tog::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 13px;
+            height: 13px;
+            background: #fff;
+            border-radius: 50%;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+        }
+
+        .ic-tog.off::after {
+            left: auto;
+            right: 2px;
+        }
+
+        .ic-actions {
+            display: flex;
+            gap: 5px;
+            padding: 0 11px 10px;
+        }
+
+        .ic-act {
+            flex: 1;
+            padding: 5px;
+            border-radius: 6px;
+            border: 1px solid #e4e0d6;
+            background: #f0ede6;
+            font-size: 10px;
+            font-weight: 600;
+            color: #7a7163;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .ic-act:hover {
+            border-color: var(--amber-dim);
+            color: #1a1712;
+        }
+
+        .ic-act.danger:hover {
+            border-color: rgba(229, 57, 53, 0.35);
+            color: var(--red);
+            background: rgba(229, 57, 53, 0.04);
+        }
+
+        /* ══ ANALYTICS ══ */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .a-stat {
+            background: #fff;
+            border: 1px solid #e4e0d6;
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .a-stat::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--acc, var(--amber));
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .a-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #7a7163;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .a-val {
+            font-family: 'Syne', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1712;
+            letter-spacing: -1px;
+            line-height: 1;
+        }
+
+        .a-delta {
+            font-size: 11px;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        .up {
+            color: var(--green);
+        }
+
+        .dn {
+            color: var(--red);
+        }
+
+        .a-icon2 {
+            position: absolute;
+            right: 14px;
+            top: 14px;
+            font-size: 20px;
+            opacity: 0.1;
+        }
+
+        .analytics-main {
+            display: grid;
+            grid-template-columns: 1fr 290px;
+            gap: 16px;
+        }
+
+        .bc-area {
+            padding: 16px 16px 6px;
+            display: flex;
+            align-items: flex-end;
+            gap: 5px;
+            height: 160px;
+        }
+
+        .bcg {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .bcbar {
+            width: 100%;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .bcbar.a {
+            background: var(--amber);
+        }
+
+        .bcbar.b {
+            background: rgba(245, 166, 35, 0.22);
+        }
+
+        .bcbar:hover {
+            opacity: 0.8;
+        }
+
+        .bclbl {
+            font-size: 9px;
+            color: #7a7163;
+            font-weight: 500;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 14px;
+            padding: 6px 16px 14px;
+        }
+
+        .lgnd {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            color: #7a7163;
+        }
+
+        .lgnd::before {
+            content: '';
+            width: 9px;
+            height: 9px;
+            border-radius: 2px;
+            background: var(--lc);
+        }
+
+        .hm-grid {
+            padding: 14px 16px;
+        }
+
+        .hm-time {
+            display: flex;
+            gap: 4px;
+            margin-left: 32px;
+            padding-bottom: 4px;
+        }
+
+        .hm-time span {
+            font-size: 9px;
+            color: #7a7163;
+            width: 21px;
+            text-align: center;
+        }
+
+        .hmr {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+
+        .hml {
+            font-size: 9px;
+            color: #7a7163;
+            font-weight: 500;
+            min-width: 26px;
+            text-align: right;
+        }
+
+        .hm-cells {
+            display: flex;
+            gap: 3px;
+        }
+
+        .hmc {
+            width: 21px;
+            height: 21px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        .hmc:hover {
+            transform: scale(1.2);
+        }
+
+        .top-item-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-bottom: 1px solid #e4e0d6;
+        }
+
+        .top-item-row:last-child {
+            border-bottom: none;
+        }
+
+        .t-rank {
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1712;
+            min-width: 20px;
+        }
+
+        .t-rank.g {
+            color: var(--amber);
+        }
+
+        .t-rank.s {
+            color: #9e9e9e;
+        }
+
+        .t-rank.b {
+            color: #a87a44;
+        }
+
+        .t-emoji {
+            font-size: 18px;
+        }
+
+        .t-info {
+            flex: 1;
+        }
+
+        .t-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1a1712;
+        }
+
+        .t-orders {
+            font-size: 10px;
+            color: #7a7163;
+        }
+
+        .t-rev {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1a1712;
+        }
+
+        .tprog {
+            width: 70px;
+            height: 3px;
+            background: #e4e0d6;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .tprog-f {
+            height: 100%;
+            background: var(--amber);
+            border-radius: 2px;
+        }
+
+        .seg-list {
+            padding: 14px 16px;
+        }
+
+        .seg-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 9px;
+        }
+
+        .seg-color {
+            width: 9px;
+            height: 9px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .seg-label {
+            flex: 1;
+            font-size: 12px;
+            color: #1a1712;
+            font-weight: 500;
+        }
+
+        .seg-pct {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1a1712;
+        }
+
+        .seg-bar {
+            width: 70px;
+            height: 4px;
+            background: #e4e0d6;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .seg-bar-f {
+            height: 100%;
+            border-radius: 2px;
+        }
+
+        .funnel-panel {
+            padding: 14px 16px;
+        }
+
+        .funnel-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .funnel-bw {
+            flex: 1;
+        }
+
+        .funnel-bg {
+            height: 26px;
+            background: #f0ede6;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .funnel-fg {
+            height: 100%;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            padding: 0 9px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .funnel-pct {
+            font-size: 11px;
+            font-weight: 700;
+            color: #1a1712;
+            min-width: 36px;
+            text-align: right;
+        }
+
+        /* ── TOAST NOTIFICATION ── */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 10000;
+            display: none;
+            animation: fadeSlideUp 0.3s ease;
+            border: 1px solid var(--amber);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ══════════════════════════════════════
+     TOP NAV BAR
+══════════════════════════════════════ -->
+    <div id="app-nav">
+        <div class="logo">Smart<span>Bite</span></div>
+
+        <button class="app-tab active" id="tab-customer" onclick="switchApp('customer')">
+            <span class="dot"></span> Customer Menu
+        </button>
+        <button class="app-tab" id="tab-checkout" onclick="switchApp('checkout')">
+            <span class="dot"></span> Checkout Flow
+        </button>
+
+        <div class="nav-divider"></div>
+
+        <button class="app-tab" id="tab-admin" onclick="switchApp('admin')">
+            <span class="dot"></span> Admin Dashboard
+        </button>
+        <button class="app-tab" id="tab-menu" onclick="switchApp('menu')">
+            <span class="dot"></span> Menu Builder
+        </button>
+        <button class="app-tab" id="tab-analytics" onclick="switchApp('analytics')">
+            <span class="dot"></span> Analytics
+        </button>
+
+        <div class="nav-divider"></div>
+
+        <div class="sub-tabs" id="checkout-subtabs" style="display:none">
+            <div class="sub-tab active" onclick="showCoSub('cart',this)">🛒 Cart</div>
+            <div class="sub-tab" onclick="showCoSub('otp',this)">📱 OTP</div>
+            <div class="sub-tab" onclick="showCoSub('payment',this)">💳 Payment</div>
+            <div class="sub-tab" onclick="showCoSub('tracking',this)">📍 Tracking</div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+     PAGES
+══════════════════════════════════════ -->
+    <div id="pages">
+
+        <!-- ═══════════════  CUSTOMER MENU  ═══════════════ -->
+        <div class="page active" id="p-customer">
+            <div class="mobile-frame">
+
+                <header class="c-header">
+                    <div class="c-header-top">
+                        <div>
+                            <div class="c-rest-name">The Spice Garden</div>
+                            <div class="c-table-badge">📍 Table <span>#12</span> · Dine-In</div>
+                        </div>
+                        <button class="c-cart-btn" onclick="switchApp('checkout')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="9" cy="21" r="1" />
+                                <circle cx="20" cy="21" r="1" />
+                                <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6" />
+                            </svg>
+                            <span class="c-cart-badge" id="cBadge">3</span>
+                        </button>
+                    </div>
+                    <div class="c-search">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.35-4.35" />
+                        </svg>
+                        <input type="text" id="menuSearch" placeholder="Search menu items, cuisines…"
+                            oninput="filterMenuItems()" />
+                    </div>
+                </header>
+
+                <div class="ai-banner">
+                    <div class="ai-icon">✦</div>
+                    <div>
+                        <h3>AI Pick · 8:00 PM</h3>
+                        <p>It's dinner time! People are loving <strong>Paneer Tikka Masala</strong> and <strong>Garlic
+                                Naan</strong> right now.</p>
+                    </div>
+                </div>
+
+                <div class="offer-strip">
+                    <span style="font-size:17px">🎉</span>
+                    <p>Use code <strong>BITE20</strong> for 20% off your first order · Min ₹299</p>
+                </div>
+
+                <div class="cat-scroll">
+                    <div class="cat-pill active" onclick="filterCategory('all', this)">🔥 Trending</div>
+                    <div class="cat-pill" onclick="filterCategory('starters', this)">🥗 Starters</div>
+                    <div class="cat-pill" onclick="filterCategory('mains', this)">🍛 Mains</div>
+                    <div class="cat-pill" onclick="filterCategory('breads', this)">🍞 Breads</div>
+                    <div class="cat-pill" onclick="filterCategory('drinks', this)">🥤 Drinks</div>
+                    <div class="cat-pill" onclick="filterCategory('desserts', this)">🍮 Desserts</div>
+                    <div class="cat-pill" onclick="filterCategory('vegan', this)">🌿 Vegan</div>
+                </div>
+
+                <div class="c-section">
+                    <div class="c-section-hdr"><span class="c-section-title">Trending Now</span><span
+                            class="c-section-meta">Updated 2 min ago</span></div>
+                    <div class="trending-scroll">
+                        <div class="trending-card" onclick="toast('Added Paneer Tikka Masala!')">
+                            <div class="tc-img">🫕</div>
+                            <div class="tc-body">
+                                <div class="tc-tag">● Veg</div>
+                                <div class="tc-name">Paneer Tikka Masala</div>
+                                <div class="tc-price">₹320</div>
+                            </div>
+                        </div>
+                        <div class="trending-card" onclick="toast('Added Chicken Biryani!')">
+                            <div class="tc-img">🍗</div>
+                            <div class="tc-body">
+                                <div class="tc-tag"
+                                    style="border-color:rgba(229,57,53,0.28);background:rgba(229,57,53,0.09);color:#e53935">
+                                    ● Non-veg</div>
+                                <div class="tc-name">Chicken Biryani</div>
+                                <div class="tc-price">₹380</div>
+                            </div>
+                        </div>
+                        <div class="trending-card" onclick="toast('Added Margherita Pizza!')">
+                            <div class="tc-img">🍕</div>
+                            <div class="tc-body">
+                                <div class="tc-tag">● Veg</div>
+                                <div class="tc-name">Margherita Pizza</div>
+                                <div class="tc-price">₹299</div>
+                            </div>
+                        </div>
+                        <div class="trending-card" onclick="toast('Added Dal Makhani!')">
+                            <div class="tc-img">🥘</div>
+                            <div class="tc-body">
+                                <div class="tc-tag">● Veg</div>
+                                <div class="tc-name">Dal Makhani</div>
+                                <div class="tc-price">₹240</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="c-section" style="margin-top:20px">
+                    <div class="c-section-hdr"><span class="c-section-title">Main Course</span><span
+                            class="c-section-meta">12 items</span></div>
+                    <div class="menu-list">
+                        <div class="menu-item" data-cat="mains">
+                            <div class="mi-emoji">🍛</div>
+                            <div class="mi-info">
+                                <div class="mi-name-row">
+                                    <div class="veg-dot veg"></div><span class="mi-name">Paneer Butter Masala</span>
+                                </div>
+                                <div class="badge-row"><span class="badge popular">⭐ Popular</span><span
+                                        class="badge spicy">🌶 Medium</span></div>
+                                <div class="mi-desc">Soft paneer cubes in rich tomato-butter gravy, slow cooked with
+                                    aromatic spices.</div>
+                                <div class="mi-footer"><span class="mi-price">₹295</span>
+                                    <div class="qty-ctrl"><button
+                                            onclick="cQty(this,-1)">−</button><span>2</span><button
+                                            onclick="cQty(this,1)">+</button></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="menu-item" data-cat="mains">
+                            <div class="mi-emoji">🍗</div>
+                            <div class="mi-info">
+                                <div class="mi-name-row">
+                                    <div class="veg-dot nonveg"></div><span class="mi-name">Chicken Tikka Masala</span>
+                                </div>
+                                <div class="badge-row"><span class="badge popular">⭐ Bestseller</span><span
+                                        class="badge spicy">🌶 Spicy</span></div>
+                                <div class="mi-desc">Marinated chicken tikka in signature masala gravy. Pairs
+                                    beautifully with garlic naan.</div>
+                                <div class="mi-footer"><span class="mi-price">₹345</span><button class="add-btn"
+                                        onclick="addMI(this)">+ Add</button></div>
+                            </div>
+                        </div>
+                        <div class="menu-item" data-cat="mains">
+                            <div class="mi-emoji">🥘</div>
+                            <div class="mi-info">
+                                <div class="mi-name-row">
+                                    <div class="veg-dot veg"></div><span class="mi-name">Dal Tadka</span>
+                                </div>
+                                <div class="badge-row"><span class="badge new-b">✦ New</span></div>
+                                <div class="mi-desc">Yellow lentils tempered with cumin, mustard seeds, and fried garlic
+                                    in pure ghee.</div>
+                                <div class="mi-footer"><span class="mi-price">₹185</span><button class="add-btn"
+                                        onclick="addMI(this)">+ Add</button></div>
+                            </div>
+                        </div>
+                        <div class="menu-item" data-cat="mains">
+                            <div class="mi-emoji">🐑</div>
+                            <div class="mi-info">
+                                <div class="mi-name-row">
+                                    <div class="veg-dot nonveg"></div><span class="mi-name">Mutton Rogan Josh</span>
+                                </div>
+                                <div class="badge-row"><span class="badge popular">⭐ Chef's Pick</span><span
+                                        class="badge spicy">🌶 Hot</span></div>
+                                <div class="mi-desc">Slow-braised Kashmiri mutton with whole spices, fennel, and dried
+                                    ginger.</div>
+                                <div class="mi-footer"><span class="mi-price">₹445</span><button class="add-btn"
+                                        onclick="addMI(this)">+ Add</button></div>
+                            </div>
+                        </div>
+                        <div class="menu-item" data-cat="mains vegan">
+                            <div class="mi-emoji">🌿</div>
+                            <div class="mi-info">
+                                <div class="mi-name-row">
+                                    <div class="veg-dot veg"></div><span class="mi-name">Palak Paneer</span>
+                                </div>
+                                <div class="badge-row"><span class="badge new-b">🌿 Vegan option</span></div>
+                                <div class="mi-desc">Cottage cheese in smooth spinach gravy. Light, healthy, and full of
+                                    flavour.</div>
+                                <div class="mi-footer"><span class="mi-price">₹265</span><button class="add-btn"
+                                        onclick="addMI(this)">+ Add</button></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="c-section" style="margin-top:20px">
+                    <div class="ai-banner" style="margin:0">
+                        <div class="ai-icon">🔗</div>
+                        <div>
+                            <h3>Frequently Bought Together</h3>
+                            <p><strong>70%</strong> of people who ordered Paneer Butter Masala also added <strong>Garlic
+                                    Naan × 2</strong>. <span style="color:var(--amber);cursor:pointer"
+                                    onclick="toast('Combo added to cart!')">Add combo →</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="c-cart-bar" onclick="switchApp('checkout')">
+                    <div class="c-cart-bar-l">
+                        <div class="c-cart-count" id="cCount">3</div>
+                        <div class="c-cart-text">View Cart<small>Paneer Butter Masala +2 more</small></div>
+                    </div>
+                    <div class="c-cart-total">₹875</div>
+                </div>
+                <div class="sb"></div>
+            </div>
+        </div>
+
+        <!-- ═══════════════  CHECKOUT  ═══════════════ -->
+        <div class="page" id="p-checkout">
+
+            <!-- CART -->
+            <div class="co-sub active" id="co-cart">
+                <div class="co-frame">
+                    <div class="co-nav">
+                        <div class="co-back" onclick="switchApp('customer')"><svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="15 18 9 12 15 6" />
+                            </svg></div>
+                        <h2>Your Cart</h2>
+                        <div class="step-pills">
+                            <div class="sp cur"></div>
+                            <div class="sp"></div>
+                            <div class="sp"></div>
+                        </div>
+                    </div>
+                    <div class="co-body">
+                        <div class="co-sec-lbl" style="margin-bottom:9px">3 items · Table #12</div>
+                        <div class="cart-item">
+                            <div class="ci-emoji">🍛</div>
+                            <div class="ci-info">
+                                <div class="ci-name">Paneer Butter Masala</div>
+                                <div class="ci-custom">Full portion · Extra spicy</div>
+                            </div>
+                            <div class="ci-right">
+                                <div class="ci-price">₹295</div>
+                                <div class="ci-qty">
+                                    <div class="ci-qbtn">−</div><span class="ci-qnum">2</span>
+                                    <div class="ci-qbtn">+</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="cart-item">
+                            <div class="ci-emoji">🧄</div>
+                            <div class="ci-info">
+                                <div class="ci-name">Garlic Naan</div>
+                                <div class="ci-custom">Plain · No butter</div>
+                            </div>
+                            <div class="ci-right">
+                                <div class="ci-price">₹55</div>
+                                <div class="ci-qty">
+                                    <div class="ci-qbtn">−</div><span class="ci-qnum">3</span>
+                                    <div class="ci-qbtn">+</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="cart-item">
+                            <div class="ci-emoji">🥭</div>
+                            <div class="ci-info">
+                                <div class="ci-name">Mango Lassi</div>
+                                <div class="ci-custom">Regular sweetness</div>
+                            </div>
+                            <div class="ci-right">
+                                <div class="ci-price">₹120</div>
+                                <div class="ci-qty">
+                                    <div class="ci-qbtn">−</div><span class="ci-qnum">1</span>
+                                    <div class="ci-qbtn">+</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="co-sec-lbl" style="margin:16px 0 7px">✦ Frequently added</div>
+                        <div class="upsell-row">
+                            <div class="upsell-chip" onclick="upsellAdd('Gulab Jamun', 95)"><span
+                                    class="uc-emoji">🍮</span>
+                                <div>
+                                    <div class="uc-name">Gulab Jamun</div>
+                                    <div class="uc-price">₹95</div>
+                                </div><span class="uc-add">+ Add</span>
+                            </div>
+                            <div class="upsell-chip" onclick="upsellAdd('Butter Naan', 45)"><span
+                                    class="uc-emoji">🫓</span>
+                                <div>
+                                    <div class="uc-name">Butter Naan</div>
+                                    <div class="uc-price">₹45</div>
+                                </div><span class="uc-add">+ Add</span>
+                            </div>
+                            <div class="upsell-chip" onclick="upsellAdd('Raita', 60)"><span class="uc-emoji">🧴</span>
+                                <div>
+                                    <div class="uc-name">Raita</div>
+                                    <div class="uc-price">₹60</div>
+                                </div><span class="uc-add">+ Add</span>
+                            </div>
+                        </div>
+                        <div class="co-sec-lbl" style="margin-bottom:7px">Promo Code</div>
+                        <div class="promo-row"><input type="text" class="promo-input" value="BITE20" /><button
+                                class="promo-apply">Apply</button></div>
+                        <div class="promo-ok">✓ &nbsp;<strong>BITE20</strong> applied — ₹117 off!</div>
+                        <div class="co-sec-lbl" style="margin-bottom:7px">Bill Summary</div>
+                        <div class="bill-card">
+                            <div class="bill-row"><span>Item total</span><span id="cart-subtotal">₹920</span></div>
+                            <div class="bill-row"><span>GST & charges (5%)</span><span id="cart-gst">₹46</span></div>
+                            <div class="bill-row"><span>Service charge</span><span>₹0</span></div>
+                            <div class="bill-row disc"><span>BITE20 Discount</span><span>−₹117</span></div>
+                            <div class="bill-row total"><span>Total</span><span id="cart-final">₹849</span></div>
+                        </div>
+                        <button class="cta-btn"
+                            onclick="showCoSub('otp', document.querySelectorAll('.sub-tab')[1])"><span>Proceed to
+                                Verify</span><span class="cta-right">₹849 →</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OTP -->
+            <div class="co-sub" id="co-otp">
+                <div class="co-frame">
+                    <div class="co-nav">
+                        <div class="co-back" onclick="showCoSub('cart',document.querySelectorAll('.sub-tab')[0])"><svg
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="15 18 9 12 15 6" />
+                            </svg></div>
+                        <h2>Verify &amp; Pay</h2>
+                        <div class="step-pills">
+                            <div class="sp done"></div>
+                            <div class="sp cur"></div>
+                            <div class="sp"></div>
+                        </div>
+                    </div>
+                    <div class="otp-body">
+                        <div class="otp-icon">📱</div>
+                        <h2>One-tap verification</h2>
+                        <p>Enter your phone number. We'll send a <strong>6-digit OTP</strong> to confirm your identity.
+                        </p>
+                        <div class="phone-row">
+                            <div class="country-code">🇮🇳 +91</div><input type="tel" class="phone-input"
+                                value="98765 43210" />
+                        </div>
+                        <div class="otp-sent-note">OTP sent to <strong>+91 98765 43210</strong></div>
+                        <div class="otp-boxes">
+                            <input type="tel" maxlength="1" class="otp-box filled" value="4"
+                                oninput="otpFocus(this, 1)" />
+                            <input type="tel" maxlength="1" class="otp-box filled" value="8"
+                                oninput="otpFocus(this, 2)" />
+                            <input type="tel" maxlength="1" class="otp-box filled" value="2"
+                                oninput="otpFocus(this, 3)" />
+                            <input type="tel" maxlength="1" class="otp-box" placeholder="·"
+                                oninput="otpFocus(this, 4)" />
+                            <input type="tel" maxlength="1" class="otp-box" placeholder="·"
+                                oninput="otpFocus(this, 5)" />
+                            <input type="tel" maxlength="1" class="otp-box" placeholder="·"
+                                oninput="otpFocus(this, 6)" />
+                        </div>
+                        <div class="resend">Didn't receive? <span onclick="toast('OTP Resent!')">Resend in 24s</span>
+                        </div>
+                        <button class="cta-btn"
+                            onclick="showCoSub('payment',document.querySelectorAll('.sub-tab')[2])"><span>Confirm &amp;
+                                Pay</span><span class="cta-right">₹849 →</span></button>
+                        <div class="or-row"><span>or sign in with</span></div>
+                        <button class="google-btn"><svg width="16" height="16" viewBox="0 0 48 48">
+                                <path fill="#4285F4"
+                                    d="M44.5 20H24v8.5h11.7C34 33.1 29.5 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l6-6C34.3 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20c11 0 19.7-8 19.7-20 0-1.3-.1-2.7-.2-4z" />
+                            </svg> Continue with Google</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAYMENT -->
+            <div class="co-sub" id="co-payment">
+                <div class="co-frame">
+                    <div class="co-nav">
+                        <div class="co-back" onclick="showCoSub('otp',document.querySelectorAll('.sub-tab')[1])"><svg
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="15 18 9 12 15 6" />
+                            </svg></div>
+                        <h2>Payment</h2>
+                        <div class="step-pills">
+                            <div class="sp done"></div>
+                            <div class="sp done"></div>
+                            <div class="sp cur"></div>
+                        </div>
+                    </div>
+                    <div class="co-body">
+                        <div class="co-sec-lbl" style="margin-bottom:12px">Choose payment method</div>
+                        <div class="pay-method selected">
+                            <div class="pm-icon">📲</div>
+                            <div class="pm-info">
+                                <div class="pm-name">UPI</div>
+                                <div class="pm-desc">Pay via any UPI app instantly</div>
+                            </div>
+                            <div class="radio-dot"></div>
+                        </div>
+                        <div class="upi-apps">
+                            <div class="upi-app active"><span class="logo">🟢</span>PhonePe</div>
+                            <div class="upi-app"><span class="logo">🔵</span>GPay</div>
+                            <div class="upi-app"><span class="logo">🟡</span>Paytm</div>
+                            <div class="upi-app"><span class="logo">🟠</span>BHIM</div>
+                        </div>
+                        <div class="pay-method">
+                            <div class="pm-icon">💳</div>
+                            <div class="pm-info">
+                                <div class="pm-name">Credit / Debit Card</div>
+                                <div class="pm-desc">Visa, Mastercard, RuPay</div>
+                            </div>
+                            <div class="radio-dot"></div>
+                        </div>
+                        <div class="pay-method">
+                            <div class="pm-icon">🏦</div>
+                            <div class="pm-info">
+                                <div class="pm-name">Net Banking</div>
+                                <div class="pm-desc">All major banks supported</div>
+                            </div>
+                            <div class="radio-dot"></div>
+                        </div>
+                        <div class="pay-method">
+                            <div class="pm-icon">💵</div>
+                            <div class="pm-info">
+                                <div class="pm-name">Cash on Delivery</div>
+                                <div class="pm-desc">Pay when food arrives at table</div>
+                            </div>
+                            <div class="radio-dot"></div>
+                        </div>
+                        <div class="secure-note">🔒 &nbsp;Secured via <strong>Razorpay</strong> · PCI-DSS compliant
+                        </div>
+                        <div class="bill-card" style="margin-bottom:14px">
+                            <div class="bill-row total" style="border:none;padding:0;margin:0"><span>Total to
+                                    Pay</span><span id="pay-total">₹849</span></div>
+                        </div>
+                        <button class="cta-btn"
+                            onclick="showCoSub('tracking',document.querySelectorAll('.sub-tab')[3])"><span>Pay ₹849 via
+                                UPI</span><span class="cta-right">🔒 Secure</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRACKING -->
+            <div class="co-sub" id="co-tracking">
+                <div class="co-frame">
+                    <div class="co-nav">
+                        <div class="co-back" onclick="switchApp('customer')"><svg viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="15 18 9 12 15 6" />
+                            </svg></div>
+                        <h2>Order Placed! 🎉</h2>
+                    </div>
+                    <div class="co-body">
+                        <div class="track-hdr">
+                            <div class="track-order-id">Order #088 · Table 12 · 8:04 PM</div>
+                            <h2>Sit back &amp; relax 🍽️</h2>
+                            <p>Estimated time: <strong>12–18 min</strong></p>
+                        </div>
+                        <div class="timeline">
+                            <div class="tl-step done">
+                                <div class="tl-dot">✓</div>
+                                <div class="tl-title">Order Received</div>
+                                <div class="tl-desc">8:04 PM · Payment confirmed via PhonePe</div>
+                            </div>
+                            <div class="tl-step cur">
+                                <div class="tl-dot">⏳</div>
+                                <div class="tl-title">Kitchen is Preparing</div>
+                                <div class="tl-desc">Chef Ramesh is working on your order…</div>
+                            </div>
+                            <div class="tl-step pend">
+                                <div class="tl-dot"></div>
+                                <div class="tl-title">Ready to Serve</div>
+                                <div class="tl-desc">We'll notify you when it's ready</div>
+                            </div>
+                            <div class="tl-step pend">
+                                <div class="tl-dot"></div>
+                                <div class="tl-title">Served at Table</div>
+                                <div class="tl-desc">Enjoy your meal!</div>
+                            </div>
+                        </div>
+                        <div class="order-mini">
+                            <h4>Order Summary</h4>
+                            <div class="om-item"><span><span class="om-qty">×2</span>Paneer Butter
+                                    Masala</span><span>₹590</span></div>
+                            <div class="om-item"><span><span class="om-qty">×3</span>Garlic Naan</span><span>₹165</span>
+                            </div>
+                            <div class="om-item"><span><span class="om-qty">×1</span>Mango Lassi</span><span>₹120</span>
+                            </div>
+                            <div class="om-total"><span>Total Paid</span><span id="final-total">₹849</span></div>
+                        </div>
+                        <button class="help-btn" onclick="toast('Connecting to support...')">💬 &nbsp;Need help? Chat
+                            with us</button>
+                        <div style="height:20px"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /p-checkout -->
+
+        <!-- ═══════════════  ADMIN DASHBOARD  ═══════════════ -->
+        <div class="page" id="p-admin">
+            <div class="admin-frame">
+                <aside class="a-sidebar">
+                    <div class="a-logo">
+                        <h1>Smart<span>Bite</span></h1>
+                        <div class="badge">ADMIN</div>
+                    </div>
+                    <div class="a-sec-lbl">Overview</div>
+                    <div class="a-nav active" onclick="switchApp('admin')"><svg class="aicon" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                        </svg>Dashboard</div>
+                    <div class="a-nav" onclick="switchApp('admin')"><svg class="aicon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" />
+                        </svg>Live Orders<span class="a-nbadge">5</span></div>
+                    <div class="a-nav" onclick="switchApp('admin')"><svg class="aicon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 8v4l3 3" />
+                        </svg>Kitchen Display</div>
+                    <div class="a-sec-lbl">Manage</div>
+                    <div class="a-nav" onclick="switchApp('menu')"><svg class="aicon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 3h18v4H3zM3 10h18v4H3zM3 17h18v4H3z" />
+                        </svg>Menu Builder</div>
+                    <div class="a-nav" onclick="switchApp('admin')"><svg class="aicon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z" />
+                        </svg>Inventory<span class="a-nbadge red">3</span></div>
+                    <div class="a-nav" onclick="switchApp('analytics')"><svg class="aicon" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                        </svg>Analytics</div>
+                    <div class="a-nav" onclick="switchApp('admin')"><svg class="aicon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M19.07 4.93l-1.41 1.41" />
+                        </svg>Settings</div>
+                    <div class="a-sidebar-bot">
+                        <div class="av">RK</div>
+                        <div>
+                            <div class="aname">Ravi Kumar</div>
+                            <div class="arole">Manager</div>
+                        </div>
+                    </div>
+                </aside>
+                <div class="a-main">
+                    <div class="a-topbar">
+                        <div class="a-topbar-l">
+                            <h2>Good evening, Ravi 👋</h2>
+                            <p>Monday, 14 July 2025 · 8:04 PM</p>
+                        </div>
+                        <div class="a-topbar-r">
+                            <div class="loc-tog"><span class="loc-dot"></span>The Spice Garden – Koramangala<svg
+                                    width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                    style="margin-left:4px">
+                                    <polyline points="6 9 12 15 18 9" />
+                                </svg></div>
+                            <button class="stop-btn" id="stopOrdersBtn" onclick="toggleOrders()">⛔ Stop Orders</button>
+                        </div>
+                    </div>
+                    <div class="a-content a-section">
+                        <div class="alert-bar">
+                            <span class="al-tag warn"><span class="aldot"></span>3 items low on stock — Chicken Tikka,
+                                Mango Lassi, Garlic Naan</span>
+                            <span style="color:#e4e0d6">|</span>
+                            <span class="al-tag info"><span class="aldot"></span>5 pending orders need kitchen
+                                confirmation</span>
+                            <span style="color:#e4e0d6">|</span>
+                            <span style="font-size:11px;color:#7a7163">Avg wait: <strong style="color:#1a1712">12
+                                    min</strong></span>
+                        </div>
+                        <div class="stats-grid">
+                            <div class="stat-card" style="--acc:var(--amber)">
+                                <div class="stat-label">Today's Revenue</div>
+                                <div class="stat-value">₹24,830</div>
+                                <div class="stat-delta up">▲ 18.4% vs yesterday</div>
+                                <div class="stat-icon">💰</div>
+                            </div>
+                            <div class="stat-card" style="--acc:var(--blue)">
+                                <div class="stat-label">Total Orders</div>
+                                <div class="stat-value">87</div>
+                                <div class="stat-delta up">▲ 12 more than avg</div>
+                                <div class="stat-icon">🧾</div>
+                            </div>
+                            <div class="stat-card" style="--acc:var(--green)">
+                                <div class="stat-label">Avg Order Value</div>
+                                <div class="stat-value">₹285</div>
+                                <div class="stat-delta up">▲ AI upsell +₹32</div>
+                                <div class="stat-icon">📈</div>
+                            </div>
+                            <div class="stat-card" style="--acc:var(--saffron)">
+                                <div class="stat-label">Active Tables</div>
+                                <div class="stat-value">14/22</div>
+                                <div class="stat-delta" style="color:#7a7163">Peak at 8 PM</div>
+                                <div class="stat-icon">🍽️</div>
+                            </div>
+                        </div>
+                        <div class="main-grid">
+                            <div style="display:flex;flex-direction:column;gap:16px">
+                                <div class="panel">
+                                    <div class="ph">
+                                        <h3>Live Orders</h3><span class="live-dot">Live</span>
+                                    </div>
+                                    <div class="order-row">
+                                        <div class="o-num">#087</div>
+                                        <div class="o-info">
+                                            <div class="o-items">Paneer Tikka × 2, Garlic Naan × 3, Mango Lassi</div>
+                                            <div class="o-meta">Table 7 · 3 min ago · Dine-in</div>
+                                        </div><span class="o-status s-prep">Preparing</span>
+                                        <div class="o-amt">₹920</div>
+                                    </div>
+                                    <div class="order-row">
+                                        <div class="o-num">#088</div>
+                                        <div class="o-info">
+                                            <div class="o-items">Chicken Biryani × 1, Raita, Coke</div>
+                                            <div class="o-meta">Table 12 · just now · Dine-in</div>
+                                        </div><span class="o-status s-recv">Received</span>
+                                        <div class="o-amt">₹490</div>
+                                    </div>
+                                    <div class="order-row">
+                                        <div class="o-num">#086</div>
+                                        <div class="o-info">
+                                            <div class="o-items">Dal Makhani, Butter Naan × 2, Gulab Jamun</div>
+                                            <div class="o-meta">Table 3 · 8 min ago · Dine-in</div>
+                                        </div><span class="o-status s-rdy">Ready ✓</span>
+                                        <div class="o-amt">₹645</div>
+                                    </div>
+                                    <div class="order-row">
+                                        <div class="o-num">#085</div>
+                                        <div class="o-info">
+                                            <div class="o-items">Margherita Pizza, Garlic Bread, Coke × 2</div>
+                                            <div class="o-meta">Table 5 · 14 min ago · Dine-in</div>
+                                        </div><span class="o-status s-rdy">Ready ✓</span>
+                                        <div class="o-amt">₹780</div>
+                                    </div>
+                                    <div class="order-row">
+                                        <div class="o-num">#084</div>
+                                        <div class="o-info">
+                                            <div class="o-items">Mutton Rogan Josh, Paratha × 2</div>
+                                            <div class="o-meta">Takeaway · 18 min ago · UPI</div>
+                                        </div><span class="o-status s-prep">Preparing</span>
+                                        <div class="o-amt">₹595</div>
+                                    </div>
+                                </div>
+                                <div class="panel">
+                                    <div class="ph">
+                                        <h3>Kitchen Display (KDS)</h3><span class="ph-meta">3 active</span>
+                                    </div>
+                                    <div class="kds-grid">
+                                        <div class="kds-ticket recv">
+                                            <div class="kds-tnum">T-12</div>
+                                            <div class="kds-items">Chicken Biryani × 1<br>Raita × 1<br>Coke × 1</div>
+                                            <div class="kds-elapsed">● Just in</div>
+                                        </div>
+                                        <div class="kds-ticket prep">
+                                            <div class="kds-tnum">T-07</div>
+                                            <div class="kds-items">Paneer Tikka × 2<br>Garlic Naan × 3<br>Mango Lassi
+                                            </div>
+                                            <div class="kds-elapsed">● 3 min</div>
+                                        </div>
+                                        <div class="kds-ticket prep">
+                                            <div class="kds-tnum">T/A</div>
+                                            <div class="kds-items">Mutton Rogan Josh<br>Paratha × 2</div>
+                                            <div class="kds-elapsed">● 18 min</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="panel">
+                                    <div class="ph">
+                                        <h3>Revenue — Today (Hourly)</h3><span
+                                            style="font-size:13px;font-weight:700;color:var(--amber)">₹24,830</span>
+                                    </div>
+                                    <div class="chart-area">
+                                        <div class="cb" style="height:18%"></div>
+                                        <div class="cb" style="height:14%"></div>
+                                        <div class="cb" style="height:44%"></div>
+                                        <div class="cb" style="height:54%"></div>
+                                        <div class="cb" style="height:34%"></div>
+                                        <div class="cb" style="height:29%"></div>
+                                        <div class="cb" style="height:49%"></div>
+                                        <div class="cb" style="height:59%"></div>
+                                        <div class="cb" style="height:69%"></div>
+                                        <div class="cb" style="height:64%"></div>
+                                        <div class="cb" style="height:79%"></div>
+                                        <div class="cb hl" style="height:100%"></div>
+                                    </div>
+                                    <div class="chart-lbls">
+                                        <div class="chart-lbl">9A</div>
+                                        <div class="chart-lbl">10</div>
+                                        <div class="chart-lbl">11</div>
+                                        <div class="chart-lbl">12P</div>
+                                        <div class="chart-lbl">1</div>
+                                        <div class="chart-lbl">2</div>
+                                        <div class="chart-lbl">3</div>
+                                        <div class="chart-lbl">4</div>
+                                        <div class="chart-lbl">5</div>
+                                        <div class="chart-lbl">6</div>
+                                        <div class="chart-lbl">7</div>
+                                        <div class="chart-lbl" style="color:var(--amber);font-weight:700">8P</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="right-col">
+                                <div class="panel">
+                                    <div class="ph">
+                                        <h3>Inventory Alerts</h3><span
+                                            style="font-size:10px;color:var(--red);font-weight:600">3 critical</span>
+                                    </div>
+                                    <div class="inv-row">
+                                        <div class="inv-e">🍗</div>
+                                        <div class="inv-info">
+                                            <div class="inv-name">Chicken Breast</div>
+                                            <div class="inv-stock">1.2 kg remaining</div>
+                                        </div><span class="inv-badge ib-crit">CRITICAL</span>
+                                    </div>
+                                    <div class="inv-row">
+                                        <div class="inv-e">🧄</div>
+                                        <div class="inv-info">
+                                            <div class="inv-name">Garlic Naan Dough</div>
+                                            <div class="inv-stock">8 portions left</div>
+                                        </div><span class="inv-badge ib-crit">CRITICAL</span>
+                                    </div>
+                                    <div class="inv-row">
+                                        <div class="inv-e">🥭</div>
+                                        <div class="inv-info">
+                                            <div class="inv-name">Mango Pulp</div>
+                                            <div class="inv-stock">2.5 kg remaining</div>
+                                        </div><span class="inv-badge ib-low">LOW</span>
+                                    </div>
+                                    <div class="inv-row">
+                                        <div class="inv-e">🥛</div>
+                                        <div class="inv-info">
+                                            <div class="inv-name">Fresh Cream</div>
+                                            <div class="inv-stock">4 litres in stock</div>
+                                        </div><span class="inv-badge ib-ok">OK</span>
+                                    </div>
+                                    <div class="inv-row">
+                                        <div class="inv-e">🫛</div>
+                                        <div class="inv-info">
+                                            <div class="inv-name">Paneer</div>
+                                            <div class="inv-stock">6 kg in stock</div>
+                                        </div><span class="inv-badge ib-ok">OK</span>
+                                    </div>
+                                </div>
+                                <div class="panel">
+                                    <div class="ph">
+                                        <h3>Menu Availability</h3><span class="ph-meta">Toggle live</span>
+                                    </div>
+                                    <div class="me-row">
+                                        <div class="me-emoji">🍛</div>
+                                        <div class="me-name">Paneer Butter Masala</div><button class="toggle"
+                                            onclick="this.classList.toggle('off')"></button>
+                                        <div class="me-price">₹295</div>
+                                    </div>
+                                    <div class="me-row">
+                                        <div class="me-emoji">🍗</div>
+                                        <div class="me-name">Chicken Tikka Masala</div><button class="toggle off"
+                                            onclick="this.classList.toggle('off')"></button>
+                                        <div class="me-price">₹345</div>
+                                    </div>
+                                    <div class="me-row">
+                                        <div class="me-emoji">🥘</div>
+                                        <div class="me-name">Dal Tadka</div><button class="toggle"
+                                            onclick="this.classList.toggle('off')"></button>
+                                        <div class="me-price">₹185</div>
+                                    </div>
+                                    <div class="me-row">
+                                        <div class="me-emoji">🧄</div>
+                                        <div class="me-name">Garlic Naan</div><button class="toggle off"
+                                            onclick="this.classList.toggle('off')"></button>
+                                        <div class="me-price">₹55</div>
+                                    </div>
+                                    <div class="me-row">
+                                        <div class="me-emoji">🥭</div>
+                                        <div class="me-name">Mango Lassi</div><button class="toggle off"
+                                            onclick="this.classList.toggle('off')"></button>
+                                        <div class="me-price">₹120</div>
+                                    </div>
+                                </div>
+                                <div class="panel ai-insights-panel">
+                                    <div class="ph">
+                                        <h3>✦ AI Insights</h3><span style="font-size:10px;color:#4a4540">Pro Tier</span>
+                                    </div>
+                                    <div style="padding:6px 0 10px">
+                                        <div class="ai-card">
+                                            <div class="ai-card-label">UPSELL OPPORTUNITY</div>
+                                            <p>Add <strong>"Combo Naan + Dal"</strong> bundle at ₹220. Est. +₹3,200
+                                                weekly.</p>
+                                        </div>
+                                        <div class="ai-card orange" style="margin-top:8px">
+                                            <div class="ai-card-label">PEAK PREDICTION</div>
+                                            <p>Expect <strong>23 more orders</strong> in next 45 min. Prep Chicken
+                                                Biryani stock now.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════  MENU BUILDER  ═══════════════ -->
+        <div class="page" id="p-menu">
+            <div class="admin-frame">
+                <aside class="a-sidebar">
+                    <div class="a-logo">
+                        <h1>Smart<span>Bite</span></h1>
+                        <div class="badge">ADMIN</div>
+                    </div>
+                    <div class="a-sec-lbl">Overview</div>
+                    <div class="a-nav" onclick="switchApp('admin')"><svg class="aicon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                        </svg>Dashboard</div>
+                    <div class="a-nav" onclick="switchApp('admin')"><svg class="aicon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" />
+                        </svg>Live Orders<span class="a-nbadge">5</span></div>
+                    <div class="a-sec-lbl">Manage</div>
+                    <div class="a-nav active" onclick="switchApp('menu')"><svg class="aicon" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path d="M3 3h18v4H3zM3 10h18v4H3zM3 17h18v4H3z" />
+                        </svg>Menu Builder</div>
+                    <div class="a-nav" onclick="switchApp('admin')"><svg class="aicon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z" />
+                        </svg>Inventory<span class="a-nbadge red">3</span></div>
+                    <div class="a-nav" onclick="switchApp('analytics')"><svg class="aicon" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                        </svg>Analytics</div>
+                    <div class="a-sidebar-bot">
+                        <div class="av">RK</div>
+                        <div>
+                            <div class="aname">Ravi Kumar</div>
+                            <div class="arole">Manager</div>
+                        </div>
+                    </div>
+                </aside>
+                <div class="a-main">
+                    <div class="a-topbar">
+                        <div class="a-topbar-l">
+                            <h2>Menu Builder</h2>
+                            <p>The Spice Garden – Koramangala · 48 items across 7 categories</p>
+                        </div>
+                        <div class="a-topbar-r"><button class="tb-btn sec" onclick="toggleAddForm()">+ Add
+                                Item</button><button class="tb-btn pri"
+                                onclick="toast('All changes saved to cloud!')">💾 Save Changes</button></div>
+                    </div>
+                    <div class="a-content a-section">
+                        <div class="builder-layout">
+                            <div class="cat-panel">
+                                <div class="cat-ph">
+                                    <h3>Categories</h3><button class="icon-btn">+</button>
+                                </div>
+                                <div class="cat-li active" onclick="filterBuilderCat(this, 'Main Course')"><span
+                                        class="cat-e">🍛</span>
+                                    <div>
+                                        <div class="cat-n">Main Course</div>
+                                        <div class="cat-c">12 items</div>
+                                    </div><span class="cat-drag">⠿</span>
+                                </div>
+                                <div class="cat-li" onclick="filterBuilderCat(this, 'Starters')"><span
+                                        class="cat-e">🥗</span>
+                                    <div>
+                                        <div class="cat-n">Starters</div>
+                                        <div class="cat-c">8 items</div>
+                                    </div><span class="cat-drag">⠿</span>
+                                </div>
+                                <div class="cat-li" onclick="filterBuilderCat(this, 'Breads')"><span
+                                        class="cat-e">🍞</span>
+                                    <div>
+                                        <div class="cat-n">Breads</div>
+                                        <div class="cat-c">7 items</div>
+                                    </div><span class="cat-drag">⠿</span>
+                                </div>
+                                <div class="cat-li" onclick="filterBuilderCat(this, 'Beverages')"><span
+                                        class="cat-e">🥤</span>
+                                    <div>
+                                        <div class="cat-n">Beverages</div>
+                                        <div class="cat-c">9 items</div>
+                                    </div><span class="cat-drag">⠿</span>
+                                </div>
+                                <div class="cat-li" onclick="filterBuilderCat(this, 'Desserts')"><span
+                                        class="cat-e">🍮</span>
+                                    <div>
+                                        <div class="cat-n">Desserts</div>
+                                        <div class="cat-c">5 items</div>
+                                    </div><span class="cat-drag">⠿</span>
+                                </div>
+                                <div class="cat-li" onclick="filterBuilderCat(this, 'Combos')"><span
+                                        class="cat-e">🎁</span>
+                                    <div>
+                                        <div class="cat-n">Combo Meals</div>
+                                        <div class="cat-c">4 items</div>
+                                    </div><span class="cat-drag">⠿</span>
+                                </div>
+                                <div class="cat-li" onclick="filterBuilderCat(this, 'Vegan')"><span
+                                        class="cat-e">🌿</span>
+                                    <div>
+                                        <div class="cat-n">Vegan Special</div>
+                                        <div class="cat-c">3 items</div>
+                                    </div><span class="cat-drag">⠿</span>
+                                </div>
+                            </div>
+                            <div class="items-panel">
+                                <div class="items-toolbar">
+                                    <div class="srch-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="11" cy="11" r="8" />
+                                            <path d="m21 21-4.35-4.35" />
+                                        </svg><input type="text" placeholder="Search in Main Course…" /></div>
+                                    <div class="filter-chip on">🟢 Live (9)</div>
+                                    <div class="filter-chip off-c">🔴 Off (3)</div>
+                                    <div class="filter-chip">🌿 Veg</div>
+                                </div>
+                                <div class="add-form" id="add-form" style="display:none">
+                                    <h3 id="form-title">✦ Add New Item to Main Course</h3>
+                                    <div class="form-grid">
+                                        <div class="form-field"><label>Item Name</label><input type="text"
+                                                placeholder="e.g. Paneer Tikka" /></div>
+                                        <div class="form-field"><label>Price (₹)</label><input type="number"
+                                                placeholder="299" /></div>
+                                        <div class="form-field full"><label>Description</label><textarea
+                                                placeholder="Brief, appetising description…"></textarea></div>
+                                        <div class="form-field"><label>Category</label><select>
+                                                <option>Main Course</option>
+                                                <option>Starters</option>
+                                                <option>Breads</option>
+                                                <option>Beverages</option>
+                                                <option>Desserts</option>
+                                            </select></div>
+                                        <div class="form-field"><label>Spice Level</label><select>
+                                                <option>Mild</option>
+                                                <option>Medium</option>
+                                                <option selected>Spicy</option>
+                                                <option>Extra Hot</option>
+                                            </select></div>
+                                    </div>
+                                    <div
+                                        style="font-size:10px;font-weight:600;color:#7a7163;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:7px">
+                                        Tags</div>
+                                    <div class="form-tags">
+                                        <div class="form-tag on">🟢 Veg</div>
+                                        <div class="form-tag">🔴 Non-Veg</div>
+                                        <div class="form-tag">🌿 Vegan</div>
+                                        <div class="form-tag on">⭐ Bestseller</div>
+                                        <div class="form-tag on">✨ Chef's Pick</div>
+                                        <div class="form-tag">🆕 New</div>
+                                        <div class="form-tag">🌾 Gluten-Free</div>
+                                    </div>
+                                    <div class="form-acts"><button class="tb-btn sec"
+                                            onclick="toggleAddForm()">Cancel</button><button class="tb-btn pri"
+                                            onclick="toast('Item successfully added!')">Add to Menu</button></div>
+                                </div>
+                                <div class="items-grid" id="builder-grid">
+                                    <div class="item-card">
+                                        <div class="ic-img">🍛<span class="ic-status live">LIVE</span></div>
+                                        <div class="ic-body">
+                                            <div class="ic-name">Paneer Butter Masala</div>
+                                            <div class="ic-cat">Main Course · Veg · Medium</div>
+                                            <div class="ic-foot"><span class="ic-price">₹295</span><button
+                                                    class="ic-tog" onclick="this.classList.toggle('off')"></button>
+                                            </div>
+                                        </div>
+                                        <div class="ic-actions">
+                                            <div class="ic-act">✏️ Edit</div>
+                                            <div class="ic-act">📋 Variants</div>
+                                            <div class="ic-act danger">🗑️</div>
+                                        </div>
+                                    </div>
+                                    <div class="item-card inactive">
+                                        <div class="ic-img">🍗<span class="ic-status off">OFF</span></div>
+                                        <div class="ic-body">
+                                            <div class="ic-name">Chicken Tikka Masala</div>
+                                            <div class="ic-cat">Main Course · Non-veg · Spicy</div>
+                                            <div class="ic-foot"><span class="ic-price">₹345</span><button
+                                                    class="ic-tog off"
+                                                    onclick="this.classList.toggle('off');this.closest('.item-card').classList.toggle('inactive')"></button>
+                                            </div>
+                                        </div>
+                                        <div class="ic-actions">
+                                            <div class="ic-act">✏️ Edit</div>
+                                            <div class="ic-act">📋 Variants</div>
+                                            <div class="ic-act danger">🗑️</div>
+                                        </div>
+                                    </div>
+                                    <div class="item-card">
+                                        <div class="ic-img">🥘<span class="ic-status live">LIVE</span></div>
+                                        <div class="ic-body">
+                                            <div class="ic-name">Dal Tadka</div>
+                                            <div class="ic-cat">Main Course · Veg · Mild</div>
+                                            <div class="ic-foot"><span class="ic-price">₹185</span><button
+                                                    class="ic-tog" onclick="this.classList.toggle('off')"></button>
+                                            </div>
+                                        </div>
+                                        <div class="ic-actions">
+                                            <div class="ic-act">✏️ Edit</div>
+                                            <div class="ic-act">📋 Variants</div>
+                                            <div class="ic-act danger">🗑️</div>
+                                        </div>
+                                    </div>
+                                    <div class="item-card">
+                                        <div class="ic-img">🐑<span class="ic-status live">LIVE</span></div>
+                                        <div class="ic-body">
+                                            <div class="ic-name">Mutton Rogan Josh</div>
+                                            <div class="ic-cat">Main Course · Non-veg · Hot</div>
+                                            <div class="ic-foot"><span class="ic-price">₹445</span><button
+                                                    class="ic-tog" onclick="this.classList.toggle('off')"></button>
+                                            </div>
+                                        </div>
+                                        <div class="ic-actions">
+                                            <div class="ic-act">✏️ Edit</div>
+                                            <div class="ic-act">📋 Variants</div>
+                                            <div class="ic-act danger">🗑️</div>
+                                        </div>
+                                    </div>
+                                    <div class="item-card">
+                                        <div class="ic-img">🌿<span class="ic-status live">LIVE</span></div>
+                                        <div class="ic-body">
+                                            <div class="ic-name">Palak Paneer</div>
+                                            <div class="ic-cat">Main Course · Veg · Mild</div>
+                                            <div class="ic-foot"><span class="ic-price">₹265</span><button
+                                                    class="ic-tog" onclick="this.classList.toggle('off')"></button>
+                                            </div>
+                                        </div>
+                                        <div class="ic-actions">
+                                            <div class="ic-act">✏️ Edit</div>
+                                            <div class="ic-act">📋 Variants</div>
+                                            <div class="ic-act danger">🗑️</div>
+                                        </div>
+                                    </div>
+                                    <div class="item-card inactive">
+                                        <div class="ic-img">🫕<span class="ic-status off">86'd</span></div>
+                                        <div class="ic-body">
+                                            <div class="ic-name">Murg Makhani</div>
+                                            <div class="ic-cat">Main Course · Non-veg · Medium</div>
+                                            <div class="ic-foot"><span class="ic-price">₹365</span><button
+                                                    class="ic-tog off"
+                                                    onclick="this.classList.toggle('off');this.closest('.item-card').classList.toggle('inactive')"></button>
+                                            </div>
+                                        </div>
+                                        <div class="ic-actions">
+                                            <div class="ic-act">✏️ Edit</div>
+                                            <div class="ic-act">📋 Variants</div>
+                                            <div class="ic-act danger">🗑️</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════  ANALYTICS  ═══════════════ -->
+        <div class="page" id="p-analytics">
+            <div class="admin-frame">
+                <aside class="a-sidebar">
+                    <div class="a-logo">
+                        <h1>Smart<span>Bite</span></h1>
+                        <div class="badge">ADMIN</div>
+                    </div>
+                    <div class="a-sec-lbl">Overview</div>
+                    <div class="a-nav" onclick="switchApp('admin')"><svg class="aicon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                        </svg>Dashboard</div>
+                    <div class="a-nav" onclick="switchApp('admin')"><svg class="aicon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" />
+                        </svg>Live Orders<span class="a-nbadge">5</span></div>
+                    <div class="a-sec-lbl">Manage</div>
+                    <div class="a-nav" onclick="switchApp('menu')"><svg class="aicon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 3h18v4H3zM3 10h18v4H3zM3 17h18v4H3z" />
+                        </svg>Menu Builder</div>
+                    <div class="a-nav" onclick="switchApp('admin')"><svg class="aicon" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z" />
+                        </svg>Inventory<span class="a-nbadge red">3</span></div>
+                    <div class="a-nav active" onclick="switchApp('analytics')"><svg class="aicon" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                        </svg>Analytics</div>
+                    <div class="a-sidebar-bot">
+                        <div class="av">RK</div>
+                        <div>
+                            <div class="aname">Ravi Kumar</div>
+                            <div class="arole">Manager</div>
+                        </div>
+                    </div>
+                </aside>
+                <div class="a-main">
+                    <div class="a-topbar">
+                        <div class="a-topbar-l">
+                            <h2>Analytics</h2>
+                            <p>The Spice Garden – Koramangala · July 14, 2025</p>
+                        </div>
+                        <div class="a-topbar-r"><button class="tb-btn sec" onclick="toast('Date picker opening...')">📅
+                                Date Range</button><button class="tb-btn pri"
+                                onclick="toast('Exporting PDF report...')">⬇ Export Report</button></div>
+                    </div>
+                    <div class="a-content a-section">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                            <div style="display:flex;gap:5px">
+                                <div class="filter-chip on">Today</div>
+                                <div class="filter-chip">This Week</div>
+                                <div class="filter-chip">This Month</div>
+                                <div class="filter-chip">Custom</div>
+                            </div>
+                            <button class="tb-btn sec" onclick="toast('CSV Exported Successfully!')">⬇ Export
+                                CSV</button>
+                        </div>
+                        <div class="analytics-grid">
+                            <div class="a-stat" style="--acc:var(--amber)">
+                                <div class="a-label">Total Revenue</div>
+                                <div class="a-val">₹24,830</div>
+                                <div class="a-delta up">▲ 18.4% vs yesterday</div>
+                                <div class="a-icon2">💰</div>
+                            </div>
+                            <div class="a-stat" style="--acc:var(--blue)">
+                                <div class="a-label">Total Orders</div>
+                                <div class="a-val">87</div>
+                                <div class="a-delta up">▲ 12 vs avg</div>
+                                <div class="a-icon2">🧾</div>
+                            </div>
+                            <div class="a-stat" style="--acc:var(--green)">
+                                <div class="a-label">Avg Order Value</div>
+                                <div class="a-val">₹285</div>
+                                <div class="a-delta up">▲ AI added ₹32</div>
+                                <div class="a-icon2">📈</div>
+                            </div>
+                            <div class="a-stat" style="--acc:var(--saffron)">
+                                <div class="a-label">Conversion Rate</div>
+                                <div class="a-val">68%</div>
+                                <div class="a-delta up">▲ 3% this week</div>
+                                <div class="a-icon2">🎯</div>
+                            </div>
+                            <div class="a-stat" style="--acc:var(--purple)">
+                                <div class="a-label">AI Upsell Revenue</div>
+                                <div class="a-val">₹2,784</div>
+                                <div class="a-delta up">11.2% of total</div>
+                                <div class="a-icon2">✦</div>
+                            </div>
+                            <div class="a-stat" style="--acc:#9e9e9e">
+                                <div class="a-label">Repeat Customers</div>
+                                <div class="a-val">34%</div>
+                                <div class="a-delta dn">▼ 2% vs last week</div>
+                                <div class="a-icon2">🔁</div>
+                            </div>
+                        </div>
+                        <div class="analytics-main">
+                            <div style="display:flex;flex-direction:column;gap:16px">
+                                <div class="panel">
+                                    <div class="ph">
+                                        <h3>Revenue vs Orders — Last 7 Days</h3><span class="ph-meta">Bars = Revenue ·
+                                            Lighter = Orders</span>
+                                    </div>
+                                    <div class="bc-area">
+                                        <div class="bcg">
+                                            <div class="bcbar a" style="height:55%"></div>
+                                            <div class="bcbar b" style="height:30%"></div>
+                                            <div class="bclbl">Mon</div>
+                                        </div>
+                                        <div class="bcg">
+                                            <div class="bcbar a" style="height:70%"></div>
+                                            <div class="bcbar b" style="height:45%"></div>
+                                            <div class="bclbl">Tue</div>
+                                        </div>
+                                        <div class="bcg">
+                                            <div class="bcbar a" style="height:48%"></div>
+                                            <div class="bcbar b" style="height:28%"></div>
+                                            <div class="bclbl">Wed</div>
+                                        </div>
+                                        <div class="bcg">
+                                            <div class="bcbar a" style="height:82%"></div>
+                                            <div class="bcbar b" style="height:60%"></div>
+                                            <div class="bclbl">Thu</div>
+                                        </div>
+                                        <div class="bcg">
+                                            <div class="bcbar a" style="height:75%"></div>
+                                            <div class="bcbar b" style="height:52%"></div>
+                                            <div class="bclbl">Fri</div>
+                                        </div>
+                                        <div class="bcg">
+                                            <div class="bcbar a" style="height:95%"></div>
+                                            <div class="bcbar b" style="height:75%"></div>
+                                            <div class="bclbl">Sat</div>
+                                        </div>
+                                        <div class="bcg">
+                                            <div class="bcbar a" style="height:100%"></div>
+                                            <div class="bcbar b" style="height:80%"></div>
+                                            <div class="bclbl" style="color:var(--amber);font-weight:700">Today</div>
+                                        </div>
+                                    </div>
+                                    <div class="chart-legend">
+                                        <div class="lgnd" style="--lc:var(--amber)">Revenue</div>
+                                        <div class="lgnd" style="--lc:rgba(245,166,35,0.28)">Order Count</div>
+                                    </div>
+                                </div>
+                                <div class="panel">
+                                    <div class="ph">
+                                        <h3>Order Heatmap — This Week</h3><span class="ph-meta">Darker = busier</span>
+                                    </div>
+                                    <div class="hm-grid">
+                                        <div class="hm-time">
+                                            <span>9A</span><span>11</span><span>1P</span><span>3</span><span>5</span><span>7</span><span>9P</span>
+                                        </div>
+                                        <div class="hmr"><span class="hml">Mon</span>
+                                            <div class="hm-cells">
+                                                <div class="hmc" style="background:#fde68a"></div>
+                                                <div class="hmc" style="background:#fbbf24"></div>
+                                                <div class="hmc" style="background:#f5a623"></div>
+                                                <div class="hmc" style="background:#fde68a"></div>
+                                                <div class="hmc" style="background:#fbbf24"></div>
+                                                <div class="hmc" style="background:#f5a623"></div>
+                                                <div class="hmc" style="background:#c4841a"></div>
+                                            </div>
+                                        </div>
+                                        <div class="hmr"><span class="hml">Tue</span>
+                                            <div class="hm-cells">
+                                                <div class="hmc" style="background:#fde68a"></div>
+                                                <div class="hmc" style="background:#fbbf24"></div>
+                                                <div class="hmc" style="background:#c4841a"></div>
+                                                <div class="hmc" style="background:#fde68a"></div>
+                                                <div class="hmc" style="background:#fbbf24"></div>
+                                                <div class="hmc" style="background:#f5a623"></div>
+                                                <div class="hmc" style="background:#8b4f0a"></div>
+                                            </div>
+                                        </div>
+                                        <div class="hmr"><span class="hml">Wed</span>
+                                            <div class="hm-cells">
+                                                <div class="hmc" style="background:#f5f3ee"></div>
+                                                <div class="hmc" style="background:#fde68a"></div>
+                                                <div class="hmc" style="background:#fbbf24"></div>
+                                                <div class="hmc" style="background:#fde68a"></div>
+                                                <div class="hmc" style="background:#fde68a"></div>
+                                                <div class="hmc" style="background:#fbbf24"></div>
+                                                <div class="hmc" style="background:#f5a623"></div>
+                                            </div>
+                                        </div>
+                                        <div class="hmr"><span class="hml">Thu</span>
+                                            <div class="hm-cells">
+                                                <div class="hmc" style="background:#fbbf24"></div>
+                                                <div class="hmc" style="background:#f5a623"></div>
+                                                <div class="hmc" style="background:#8b4f0a"></div>
+                                                <div class="hmc" style="background:#fbbf24"></div>
+                                                <div class="hmc" style="background:#f5a623"></div>
+                                                <div class="hmc" style="background:#c4841a"></div>
+                                                <div class="hmc" style="background:#8b4f0a"></div>
+                                            </div>
+                                        </div>
+                                        <div class="hmr"><span class="hml">Fri</span>
+                                            <div class="hm-cells">
+                                                <div class="hmc" style="background:#fde68a"></div>
+                                                <div class="hmc" style="background:#fbbf24"></div>
+                                                <div class="hmc" style="background:#f5a623"></div>
+                                                <div class="hmc" style="background:#fbbf24"></div>
+                                                <div class="hmc" style="background:#c4841a"></div>
+                                                <div class="hmc" style="background:#8b4f0a"></div>
+                                                <div class="hmc" style="background:#5a2d00"></div>
+                                            </div>
+                                        </div>
+                                        <div class="hmr"><span class="hml">Sat</span>
+                                            <div class="hm-cells">
+                                                <div class="hmc" style="background:#fbbf24"></div>
+                                                <div class="hmc" style="background:#f5a623"></div>
+                                                <div class="hmc" style="background:#8b4f0a"></div>
+                                                <div class="hmc" style="background:#f5a623"></div>
+                                                <div class="hmc" style="background:#8b4f0a"></div>
+                                                <div class="hmc" style="background:#5a2d00"></div>
+                                                <div class="hmc" style="background:#3d1a00"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="panel">
+                                    <div class="ph">
+                                        <h3>✦ AI Recommendation Funnel</h3><span class="ph-meta"
+                                            style="color:var(--purple);font-weight:600">Pro Tier</span>
+                                    </div>
+                                    <div class="funnel-panel">
+                                        <div class="funnel-step">
+                                            <div class="funnel-bw">
+                                                <div class="funnel-bg">
+                                                    <div class="funnel-fg" style="width:100%;background:#7c3aed">
+                                                        Impressions</div>
+                                                </div>
+                                            </div>
+                                            <div class="funnel-pct">2,340</div>
+                                        </div>
+                                        <div class="funnel-step">
+                                            <div class="funnel-bw">
+                                                <div class="funnel-bg">
+                                                    <div class="funnel-fg" style="width:72%;background:#9d5cf7">Clicked
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="funnel-pct">72%</div>
+                                        </div>
+                                        <div class="funnel-step">
+                                            <div class="funnel-bw">
+                                                <div class="funnel-bg">
+                                                    <div class="funnel-fg" style="width:48%;background:#c084fc">Added to
+                                                        Cart</div>
+                                                </div>
+                                            </div>
+                                            <div class="funnel-pct">48%</div>
+                                        </div>
+                                        <div class="funnel-step">
+                                            <div class="funnel-bw">
+                                                <div class="funnel-bg">
+                                                    <div class="funnel-fg" style="width:31%;background:var(--amber)">
+                                                        Purchased</div>
+                                                </div>
+                                            </div>
+                                            <div class="funnel-pct">31%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display:flex;flex-direction:column;gap:16px">
+                                <div class="panel">
+                                    <div class="ph">
+                                        <h3>Top Items Today</h3><span class="ph-meta">by revenue</span>
+                                    </div>
+                                    <div class="top-item-row">
+                                        <div class="t-rank g">1</div>
+                                        <div class="t-emoji">🍛</div>
+                                        <div class="t-info">
+                                            <div class="t-name">Paneer Butter Masala</div>
+                                            <div class="t-orders">47 orders</div>
+                                        </div>
+                                        <div class="tprog">
+                                            <div class="tprog-f" style="width:100%"></div>
+                                        </div>
+                                        <div class="t-rev">₹6,205</div>
+                                    </div>
+                                    <div class="top-item-row">
+                                        <div class="t-rank s">2</div>
+                                        <div class="t-emoji">🍗</div>
+                                        <div class="t-info">
+                                            <div class="t-name">Chicken Biryani</div>
+                                            <div class="t-orders">38 orders</div>
+                                        </div>
+                                        <div class="tprog">
+                                            <div class="tprog-f" style="width:80%"></div>
+                                        </div>
+                                        <div class="t-rev">₹5,320</div>
+                                    </div>
+                                    <div class="top-item-row">
+                                        <div class="t-rank b">3</div>
+                                        <div class="t-emoji">🧄</div>
+                                        <div class="t-info">
+                                            <div class="t-name">Garlic Naan</div>
+                                            <div class="t-orders">112 orders</div>
+                                        </div>
+                                        <div class="tprog">
+                                            <div class="tprog-f" style="width:65%"></div>
+                                        </div>
+                                        <div class="t-rev">₹4,480</div>
+                                    </div>
+                                    <div class="top-item-row">
+                                        <div class="t-rank">4</div>
+                                        <div class="t-emoji">🐑</div>
+                                        <div class="t-info">
+                                            <div class="t-name">Mutton Rogan Josh</div>
+                                            <div class="t-orders">24 orders</div>
+                                        </div>
+                                        <div class="tprog">
+                                            <div class="tprog-f" style="width:50%"></div>
+                                        </div>
+                                        <div class="t-rev">₹3,780</div>
+                                    </div>
+                                    <div class="top-item-row">
+                                        <div class="t-rank">5</div>
+                                        <div class="t-emoji">🥭</div>
+                                        <div class="t-info">
+                                            <div class="t-name">Mango Lassi</div>
+                                            <div class="t-orders">61 orders</div>
+                                        </div>
+                                        <div class="tprog">
+                                            <div class="tprog-f" style="width:38%"></div>
+                                        </div>
+                                        <div class="t-rev">₹2,196</div>
+                                    </div>
+                                </div>
+                                <div class="panel">
+                                    <div class="ph">
+                                        <h3>Customer Segments</h3><span class="ph-meta">This month</span>
+                                    </div>
+                                    <div class="seg-list">
+                                        <div class="seg-row">
+                                            <div class="seg-color" style="background:var(--amber)"></div>
+                                            <div class="seg-label">Regulars (3+ visits)</div>
+                                            <div class="seg-bar">
+                                                <div class="seg-bar-f" style="width:34%;background:var(--amber)"></div>
+                                            </div>
+                                            <div class="seg-pct">34%</div>
+                                        </div>
+                                        <div class="seg-row">
+                                            <div class="seg-color" style="background:var(--green)"></div>
+                                            <div class="seg-label">New Customers</div>
+                                            <div class="seg-bar">
+                                                <div class="seg-bar-f" style="width:41%;background:var(--green)"></div>
+                                            </div>
+                                            <div class="seg-pct">41%</div>
+                                        </div>
+                                        <div class="seg-row">
+                                            <div class="seg-color" style="background:var(--blue)"></div>
+                                            <div class="seg-label">Occasional (1–2×)</div>
+                                            <div class="seg-bar">
+                                                <div class="seg-bar-f" style="width:18%;background:var(--blue)"></div>
+                                            </div>
+                                            <div class="seg-pct">18%</div>
+                                        </div>
+                                        <div class="seg-row">
+                                            <div class="seg-color" style="background:var(--saffron)"></div>
+                                            <div class="seg-label">Lapsed (30+ days)</div>
+                                            <div class="seg-bar">
+                                                <div class="seg-bar-f" style="width:7%;background:var(--saffron)"></div>
+                                            </div>
+                                            <div class="seg-pct">7%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="panel">
+                                    <div class="ph">
+                                        <h3>Payment Methods</h3><span class="ph-meta">Today</span>
+                                    </div>
+                                    <div class="seg-list">
+                                        <div class="seg-row"><span style="font-size:15px">📲</span>
+                                            <div class="seg-label">UPI (PhonePe / GPay)</div>
+                                            <div class="seg-bar">
+                                                <div class="seg-bar-f" style="width:68%;background:var(--amber)"></div>
+                                            </div>
+                                            <div class="seg-pct">68%</div>
+                                        </div>
+                                        <div class="seg-row"><span style="font-size:15px">💳</span>
+                                            <div class="seg-label">Card (Visa / MC)</div>
+                                            <div class="seg-bar">
+                                                <div class="seg-bar-f" style="width:22%;background:var(--blue)"></div>
+                                            </div>
+                                            <div class="seg-pct">22%</div>
+                                        </div>
+                                        <div class="seg-row"><span style="font-size:15px">💵</span>
+                                            <div class="seg-label">Cash on Delivery</div>
+                                            <div class="seg-bar">
+                                                <div class="seg-bar-f" style="width:10%;background:#9e9e9e"></div>
+                                            </div>
+                                            <div class="seg-pct">10%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /pages -->
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast">Item added to cart</div>
+
+    <script>
+        /* ── GLOBAL STATE ── */
+        let cartCount = 3;
+        let cartSubtotal = 920;
+
+        /* ── TOAST SYSTEM ── */
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 2500);
+        }
+
+        /* ── APP SWITCHER ── */
+        function switchApp(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.app-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('p-' + id).classList.add('active');
+            const tab = document.getElementById('tab-' + id);
+            if (tab) tab.classList.add('active');
+            document.getElementById('checkout-subtabs').style.display = id === 'checkout' ? 'flex' : 'none';
+        }
+
+        /* ── CHECKOUT SUB-TABS ── */
+        function showCoSub(id, btn) {
+            document.querySelectorAll('.co-sub').forEach(s => s.classList.remove('active'));
+            document.getElementById('co-' + id).classList.add('active');
+            if (btn) {
+                document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+                btn.classList.add('active');
+            }
+            const map = { cart: 0, otp: 1, payment: 2, tracking: 3 };
+            const idx = map[id];
+            if (idx !== undefined) {
+                document.querySelectorAll('.sub-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+            }
+            switchApp('checkout');
+        }
+
+        /* ── CUSTOMER MENU Logic ── */
+        function filterMenuItems() {
+            const query = document.getElementById('menuSearch').value.toLowerCase();
+            document.querySelectorAll('.menu-item').forEach(item => {
+                const name = item.querySelector('.mi-name').textContent.toLowerCase();
+                item.style.display = name.includes(query) ? 'flex' : 'none';
+            });
+        }
+
+        function filterCategory(cat, btn) {
+            document.querySelectorAll('.cat-pill').forEach(x => x.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.querySelectorAll('.menu-item').forEach(item => {
+                const itemCats = item.getAttribute('data-cat');
+                if (cat === 'all') {
+                    item.style.display = 'flex';
+                } else if (itemCats.includes(cat)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        function addMI(btn) {
+            const footer = btn.parentElement;
+            const ctrl = document.createElement('div');
+            ctrl.className = 'qty-ctrl';
+            ctrl.innerHTML = `<button onclick="cQty(this,-1)">−</button><span>1</span><button onclick="cQty(this,1)">+</button>`;
+            footer.replaceChild(ctrl, btn);
+            updateCBadge(1);
+            toast('Added to cart!');
+        }
+
+        function cQty(btn, delta) {
+            const ctrl = btn.parentElement;
+            const span = ctrl.querySelector('span');
+            let q = parseInt(span.textContent) + delta;
+            if (q <= 0) {
+                const footer = ctrl.parentElement;
+                const nb = document.createElement('button');
+                nb.className = 'add-btn'; nb.textContent = '+ Add';
+                nb.onclick = function () { addMI(this); };
+                footer.replaceChild(nb, ctrl);
+                updateCBadge(-parseInt(span.textContent));
+            } else {
+                span.textContent = q;
+                updateCBadge(delta);
+            }
+        }
+
+        function updateCBadge(d) {
+            cartCount += d;
+            document.getElementById('cBadge').textContent = cartCount;
+            document.getElementById('cCount').textContent = cartCount;
+        }
+
+        /* ── CHECKOUT Logic ── */
+        function upsellAdd(name, price) {
+            toast(`Added ${name}!`);
+            cartCount++;
+            cartSubtotal += price;
+
+            // Update UI
+            document.getElementById('cBadge').textContent = cartCount;
+            document.getElementById('cCount').textContent = cartCount;
+            document.getElementById('cart-subtotal').textContent = `₹${cartSubtotal}`;
+
+            const gst = Math.round(cartSubtotal * 0.05);
+            document.getElementById('cart-gst').textContent = `₹${gst}`;
+
+            const final = cartSubtotal + gst - 117;
+            document.getElementById('cart-final').textContent = `₹${final}`;
+            document.getElementById('pay-total').textContent = `₹${final}`;
+            document.getElementById('final-total').textContent = `₹${final}`;
+        }
+
+        function otpFocus(el, nextIdx) {
+            if (el.value.length === 1) {
+                const boxes = document.querySelectorAll('.otp-box');
+                if (boxes[nextIdx]) boxes[nextIdx].focus();
+            }
+        }
+
+        /* ── ADMIN Logic ── */
+        function toggleOrders() {
+            const btn = document.getElementById('stopOrdersBtn');
+            btn.classList.toggle('active');
+            if (btn.classList.contains('active')) {
+                btn.textContent = '▶ Start Orders';
+                toast('Restaurant is now CLOSED for new orders');
+            } else {
+                btn.textContent = '⛔ Stop Orders';
+                toast('Restaurant is now OPEN');
+            }
+        }
+
+        function toggleAddForm() {
+            const f = document.getElementById('add-form');
+            f.style.display = f.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function filterBuilderCat(btn, catName) {
+            document.querySelectorAll('.cat-li').forEach(x => x.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('form-title').textContent = `✦ Add New Item to ${catName}`;
+            toast(`Loading ${catName} items...`);
+            // In a real app, this would fetch from API. Here we just flash the grid.
+            const grid = document.getElementById('builder-grid');
+            grid.style.opacity = 0.5;
+            setTimeout(() => { grid.style.opacity = 1; }, 300);
+        }
+
+        /* ── General UX ── */
+        document.querySelectorAll('.pay-method').forEach(m => m.addEventListener('click', () => {
+            m.closest('.co-frame').querySelectorAll('.pay-method').forEach(x => x.classList.remove('selected'));
+            m.classList.add('selected');
+        }));
+
+        document.querySelectorAll('.upi-app').forEach(a => a.addEventListener('click', () => {
+            a.closest('.upi-apps').querySelectorAll('.upi-app').forEach(x => x.classList.remove('active'));
+            a.classList.add('active');
+        }));
+
+        document.querySelectorAll('.form-tag').forEach(t => t.addEventListener('click', () => t.classList.toggle('on')));
+    </script>
+</body>
+
+</html>
